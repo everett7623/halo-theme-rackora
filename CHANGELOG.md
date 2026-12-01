@@ -3,6 +3,14 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.11.3] - 2026-12-01
+
+### 修复
+
+- 文章页（`post.html`）与文档页（`post_docs.html`）的 `article:published_time`、`article:modified_time` Open Graph 标签补充判空保护，避免草稿预览或时间字段缺失时输出空 `content`。
+- 文章页侧边栏评论开关补齐 `post.stats?.comment` 空安全导航，并为侧边栏最新评论的 `comment.spec.owner?.displayName` 与 `comment.spec.content` 增加空值兜底；首页 `siteStats` 与 `Organization` JSON-LD 的 `sameAs` 社交链接投影、广告位 `theme.config.monetization?.enabled` 同步补齐空安全防御，避免空对象或旧配置触发模板空指针异常。
+- 清理多处空容器渲染：文章卡片（`post-card.html`）无摘要时不再渲染空 `<p class="post-entry__excerpt">`；文章页与文档页在单篇站点无上下篇时不渲染空 `.post-navigation`；文章页无标签且关闭分享与复制链接时不渲染空 `.article-footer__meta`。
+
 ## [0.11.2] - 2026-11-27
 
 ### 修复
@@ -578,6 +586,7 @@ Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。�
 
 - Rackora 首个可安装预览版本，包含基础 Halo 路由、极简布局和低图片模式。
 
+[0.11.3]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.3
 [0.11.2]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.2
 [0.11.1]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.1
 [0.11.0]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.0

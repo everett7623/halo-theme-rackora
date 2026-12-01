@@ -47,7 +47,7 @@
             "@type": "ImageObject",
             "url": /*[[${logoAbs}]]*/ "https://example.com/logo.svg"
           },
-          "sameAs": /*[[${theme.config.basic.socials.?[not #strings.isEmpty(url)].![url]}]]*/ []
+          "sameAs": /*[[${not #lists.isEmpty(theme.config.basic.socials) ? theme.config.basic.socials.?[not #strings.isEmpty(url)].![url] : {}}]]*/ []
         }
       </script>
     </th:block>
@@ -170,19 +170,19 @@
         >
           <div>
             <dt th:text="${isZhCNSidebar ? '访问' : 'Visits'}">Visits</dt>
-            <dd th:text="${siteStats.visit ?: 0}">0</dd>
+            <dd th:text="${siteStats?.visit ?: 0}">0</dd>
           </div>
           <div>
             <dt th:text="${isZhCNSidebar ? '文章' : 'Posts'}">Posts</dt>
-            <dd th:text="${siteStats.post ?: 0}">0</dd>
+            <dd th:text="${siteStats?.post ?: 0}">0</dd>
           </div>
           <div>
             <dt th:text="${isZhCNSidebar ? '评论' : 'Comments'}">Comments</dt>
-            <dd th:text="${siteStats.comment ?: 0}">0</dd>
+            <dd th:text="${siteStats?.comment ?: 0}">0</dd>
           </div>
           <div>
             <dt th:text="${isZhCNSidebar ? '分类' : 'Categories'}">Categories</dt>
-            <dd th:text="${siteStats.category ?: 0}">0</dd>
+            <dd th:text="${siteStats?.category ?: 0}">0</dd>
           </div>
           <div th:if="${not #strings.isEmpty(siteLaunchDate)}">
             <dt th:text="${isZhCNSidebar ? '运行' : 'Days'}">Days</dt>

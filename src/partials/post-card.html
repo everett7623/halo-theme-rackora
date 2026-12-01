@@ -42,7 +42,11 @@
     <h2 class="post-entry__title">
       <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
     </h2>
-    <p class="post-entry__excerpt" th:text="${post.status.excerpt}"></p>
+    <p
+      class="post-entry__excerpt"
+      th:if="${not #strings.isEmpty(post.status.excerpt)}"
+      th:text="${post.status.excerpt}"
+    ></p>
     <div class="post-entry__meta">
       <span
         th:with="visitCount = ${post.stats?.visit ?: 0}"

@@ -9,9 +9,14 @@
       image="post.spec.cover ?: site.logo"
       type="article"
     ></include>
-    <meta property="article:published_time" th:content="${post.spec.publishTime}" />
+    <meta
+      property="article:published_time"
+      th:if="${post.spec.publishTime != null}"
+      th:content="${post.spec.publishTime}"
+    />
     <meta
       property="article:modified_time"
+      th:if="${post.status.lastModifyTime != null or post.spec.publishTime != null}"
       th:content="${post.status.lastModifyTime != null and (post.spec.publishTime == null or post.status.lastModifyTime.isAfter(post.spec.publishTime)) ? post.status.lastModifyTime : post.spec.publishTime}"
     />
     <meta property="article:author" th:content="${post.owner.displayName}" />
@@ -146,30 +151,31 @@
         th:attr="data-image-lightbox=${theme.config.post?.show_image_lightbox == null or theme.config.post.show_image_lightbox}"
       ></div>
 
-      <footer class="article-footer">
-        <nav
-          class="post-navigation"
-          th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相邻文章' : 'Adjacent posts'}"
-          th:with="cursor = ${postFinder.cursor(post.metadata.name)}"
-        >
-          <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}">
-            <span th:text="${theme.config.basic.ui_language == 'zh-CN' ? '上一篇' : 'Previous'}"
-              >Previous</span
-            >
-            <strong th:text="${cursor.previous.spec.title}"></strong>
-          </a>
-          <a
-            class="post-navigation__next"
-            th:if="${cursor.hasNext()}"
-            th:href="@{${cursor.next.status.permalink}}"
+      <th:block th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
+        <footer class="article-footer" th:if="${cursor.hasPrevious() or cursor.hasNext()}">
+          <nav
+            class="post-navigation"
+            th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相邻文章' : 'Adjacent posts'}"
           >
-            <span th:text="${theme.config.basic.ui_language == 'zh-CN' ? '下一篇' : 'Next'}"
-              >Next</span
+            <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}">
+              <span th:text="${theme.config.basic.ui_language == 'zh-CN' ? '上一篇' : 'Previous'}"
+                >Previous</span
+              >
+              <strong th:text="${cursor.previous.spec.title}"></strong>
+            </a>
+            <a
+              class="post-navigation__next"
+              th:if="${cursor.hasNext()}"
+              th:href="@{${cursor.next.status.permalink}}"
             >
-            <strong th:text="${cursor.next.spec.title}"></strong>
-          </a>
-        </nav>
-      </footer>
+              <span th:text="${theme.config.basic.ui_language == 'zh-CN' ? '下一篇' : 'Next'}"
+                >Next</span
+              >
+              <strong th:text="${cursor.next.spec.title}"></strong>
+            </a>
+          </nav>
+        </footer>
+      </th:block>
 
       <section class="comments" th:if="${haloCommentEnabled}" aria-labelledby="comments-title">
         <h2

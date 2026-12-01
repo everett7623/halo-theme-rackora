@@ -1121,7 +1121,7 @@ assert.match(post, /postFinder\.list\(/, "post sidebar must provide an article l
 assert.match(post, /commentFinder\.list\(/, "post sidebar must support recent comments");
 assert.match(
   post,
-  /showPostComments = \$\{haloCommentEnabled and \(post\.stats\.comment != null and post\.stats\.comment > 0\)/,
+  /showPostComments = \$\{haloCommentEnabled and \(post\.stats\?\.comment != null and post\.stats\.comment > 0\)/,
   "sidebar recent comments must require the comment plugin and existing public comments",
 );
 assert.match(
@@ -1928,6 +1928,66 @@ assert.match(
   mainScript,
   /!\(event\.ctrlKey \|\| event\.metaKey\) \|\|\s*event\.altKey \|\|\s*event\.shiftKey \|\|\s*event\.key\.toLowerCase\(\) !== "k"/,
   "initSearchShortcut must ignore altKey and shiftKey combinations",
+);
+for (const [label, source] of [
+  ["post", post],
+  ["documentation post", postDocs],
+]) {
+  assert.match(
+    source,
+    /property="article:published_time"\s+th:if="\$\{post\.spec\.publishTime != null\}"/,
+    `${label} article:published_time must guard against null publishTime`,
+  );
+  assert.match(
+    source,
+    /property="article:modified_time"\s+th:if="\$\{post\.status\.lastModifyTime != null or post\.spec\.publishTime != null\}"/,
+    `${label} article:modified_time must guard against both timestamps being null`,
+  );
+  assert.match(
+    source,
+    /<th:block th:with="cursor = \$\{postFinder\.cursor\(post\.metadata\.name\)\}">[\s\S]*?th:if="\$\{cursor\.hasPrevious\(\) or cursor\.hasNext\(\)\}"/,
+    `${label} must bind cursor before checking hasPrevious/hasNext so single-post sites omit empty post navigation`,
+  );
+}
+assert.match(
+  post,
+  /post\.stats\?\.comment != null and post\.stats\.comment > 0/,
+  "post sidebar comment guard must use null-safe navigation on post.stats",
+);
+assert.match(
+  post,
+  /class="article-footer__meta"\s+th:if="\$\{not #lists\.isEmpty\(post\.tags\) or showShareBar or showShareLink\}"/,
+  "post footer meta wrapper must be omitted when tags and share actions are all absent",
+);
+assert.match(
+  post,
+  /comment\.spec\.owner\?\.displayName \?:/,
+  "sidebar recent comments must guard against null comment owner",
+);
+assert.match(
+  post,
+  /comment\.spec\.content \?: ''/,
+  "sidebar recent comments must guard against null comment content",
+);
+assert.match(
+  await read("src/partials/post-card.html"),
+  /class="post-entry__excerpt"\s+th:if="\$\{not #strings\.isEmpty\(post\.status\.excerpt\)\}"/,
+  "post cards must omit empty excerpt paragraphs",
+);
+assert.match(
+  home,
+  /not #lists\.isEmpty\(theme\.config\.basic\.socials\) \? theme\.config\.basic\.socials\.\?\[not #strings\.isEmpty\(url\)\]\.!\[url\] : \{\}/,
+  "Organization JSON-LD sameAs must guard against null or empty socials",
+);
+assert.match(
+  home,
+  /siteStats\?\.visit \?: 0[\s\S]*?siteStats\?\.post \?: 0[\s\S]*?siteStats\?\.comment \?: 0[\s\S]*?siteStats\?\.category \?: 0/,
+  "home profile stats must use null-safe navigation on siteStats",
+);
+assert.match(
+  adSlot,
+  /theme\.config\.monetization\?\.enabled/,
+  "ad-slot must use null-safe navigation on theme.config.monetization",
 );
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,

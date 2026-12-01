@@ -67,7 +67,7 @@ const postMarkup = posts
             <time datetime="${post.date}">${post.date}</time>
           </div>
           <h2 class="post-entry__title"><a href="/post.html">${post.title}</a></h2>
-          <p class="post-entry__excerpt">${post.excerpt}</p>
+          ${post.excerpt ? `<p class="post-entry__excerpt">${post.excerpt}</p>` : ""}
           <div class="post-entry__meta"><span>${post.views} views</span><span>0 comments</span><span>Updated 08-13</span></div>
         </div>
       </li>`,
