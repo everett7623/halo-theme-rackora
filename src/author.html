@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="posts.page > 1 ? ((#strings.endsWith(author.status.permalink, '/') ? #strings.substring(author.status.permalink, 0, #strings.length(author.status.permalink) - 1) : author.status.permalink) + '/page/' + posts.page) : author.status.permalink"
       title="author.spec.displayName + ' - ' + site.title + (posts.page > 1 ? (theme.config.basic.ui_language == 'zh-CN' ? ' - 第 ' + posts.page + ' 页' : ' - Page ' + posts.page) : '')"
-      description="author.spec.bio ?: site.seo.description"
+      description="author.spec.bio ?: site.seo?.description"
       image="author.spec.avatar ?: site.logo"
       type="profile"
     ></include>

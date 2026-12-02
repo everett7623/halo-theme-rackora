@@ -78,13 +78,13 @@ function header(logoMode = "square") {
   const isWide = logoMode === "wide";
   const brandMarkup = isWide
     ? `<img class="brand-mark" width="108" height="36" src="${wideLogoSource}" alt="Rackora" />`
-    : `<img class="brand-mark" width="34" height="34" src="/assets/images/rackora-mark.svg" alt="Rackora" />
+    : `<img class="brand-mark" width="34" height="34" src="/assets/images/rackora-mark.svg" alt="" />
         <span class="brand-copy"><strong>Rackora</strong><small>Independent publishing with clarity and care.</small></span>`;
 
   return `
   <header class="site-header site-header--compact" data-preview-header>
     <div class="shell header-inner">
-      <a class="brand brand--${isWide ? "wide" : "square"}" href="/" aria-label="Back to home">
+      <a class="brand brand--${isWide ? "wide" : "square"}" href="/" aria-label="Rackora - Back to home">
         ${brandMarkup}
       </a>
       <button class="icon-button nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false" data-nav-toggle><i data-lucide="menu"></i></button>
@@ -206,7 +206,7 @@ const article = `
       <section class="ad-slot" aria-label="Sponsored content"><p class="ad-disclosure">The site may earn a commission from promotional links without affecting editorial judgment or your price.</p><ul class="ad-list"><li class="ad-card"><a href="#" rel="sponsored nofollow noopener noreferrer"><span class="ad-card__body"><small>Sponsored</small><strong>Text-only partner offer</strong><span>Ads without an image keep the arrow on the right edge.</span></span><i data-lucide="external-link" aria-hidden="true"></i></a></li></ul></section>
       <footer class="article-footer">
         <div class="article-footer__meta">
-          <div class="article-tags" aria-label="Post tags"><a href="#">Halo</a><a href="#">Design</a><a href="#">Publishing</a></div>
+          <div class="article-tags" role="group" aria-label="Post tags"><a href="#">Halo</a><a href="#">Design</a><a href="#">Publishing</a></div>
           <nav class="share-bar" aria-label="Share this post" data-share-title="${previewShareTitle}" data-share-url="${previewShareUrl}" data-share-bar>
             <span class="share-bar__label">Share</span>
             <a class="share-bar__button" href="https://x.com/intent/tweet?url=${encodedShareUrl}&text=${encodedShareTitle}" data-share="x" target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X"><span class="share-bar__x-mark" aria-hidden="true">X</span></a>
@@ -226,7 +226,7 @@ const article = `
       </footer>
     </article>
     <aside class="article-sidebar" aria-label="Post navigation">
-      <section class="article-sidebar__section" data-toc-container hidden><header class="article-sidebar__heading"><h2>On this page</h2></header><nav data-toc></nav></section>
+      <section class="article-sidebar__section" data-toc-container hidden><header class="article-sidebar__heading"><h2>On this page</h2></header><nav data-toc aria-label="Table of contents"></nav></section>
       <section class="article-sidebar__section"><header class="article-sidebar__heading"><h2>Latest posts</h2></header><ol class="article-sidebar__posts"><li><a href="/post.html">A practical framework for infrastructure reviews</a></li><li><a href="#">Building a reliable content workflow</a></li><li><a href="#">Deploy and restore a small publication</a></li></ol></section>
     </aside>
   </div>`;

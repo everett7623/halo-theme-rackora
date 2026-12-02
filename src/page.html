@@ -7,7 +7,7 @@
       title="singlePage.spec.title"
       description="singlePage.status.excerpt"
       image="singlePage.spec.cover ?: site.logo"
-      type="article"
+      type="website"
     ></include>
     <meta
       name="robots"
@@ -53,7 +53,7 @@
     </header>
     <div
       class="article-content"
-      th:utext="${singlePage.content.content}"
+      th:utext="${singlePage.content?.content}"
       data-article-content
       th:attr="data-image-lightbox=${theme.config.post?.show_image_lightbox == null or theme.config.post.show_image_lightbox}"
     ></div>

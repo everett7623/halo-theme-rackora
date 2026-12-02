@@ -3,6 +3,20 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.11.4] - 2026-12-02
+
+### 修复
+
+- **模板空值与配置防御**：为文章页/文档页的 `post.owner` 与 `post.content?.content`、独立页/关于页的 `singlePage.content?.content`、全站 8 个页面的 `site.seo?.description`、以及 `postFinder.cursor` / `commentFinder` / `postFinder` 返回值、`linksTitle`、`canonicalPath`、`postCount` 补齐空安全保护，避免作者缺失、空草稿或未初始化 SEO 配置触发模板空指针异常；将 `settings.yaml` 的 `rss_url` 改为文本输入，修复填写相对路径 `/rss.xml` 被 URL 校验拦截的问题。
+- **SEO 与结构化数据**：首页 `WebSite` JSON-LD 仅在安装搜索插件时输出 `SearchAction`，`Organization.sameAs` 过滤非 `http(s)://` 链接；文章页/文档页 JSON-LD `datePublished` / `dateModified` 增加空值兜底，文章页 Microdata `BlogPosting` 的 `itemid`、`mainEntityOfPage` 与 `image` 对齐绝对 URL 消除实体分裂；普通独立页 `og:type` 修正为 `website`；清理社交账号、侧栏最新文章与相关文章的 SSR 空容器。
+- **前端脚本容错与交互**：剪贴板复制 `copyText` 在 `navigator.clipboard.writeText` 被拒绝时自动回退至 `execCommand("copy")` 并用 `try/finally` 防临时节点残留；分享栏 `resolveShareUrl` 捕获畸形 URL 异常并支持多分享栏初始化；短文章不可滚动时不再错误高亮目录最后一项；表格列匹配支持 `colspan` / `rowspan`；返回顶部尊重 `prefers-reduced-motion`；搜索快捷键忽略 `isContentEditable` 并在灯箱打开时不触发；建站日期解析校验非法日期溢出；灯箱切图时避免慢网速下旧图与新说明错位。
+- **无障碍、打印与响应式样式**：页头 Brand 链接 `aria-label` 包含站点名（WCAG 2.5.3），`<nav data-toc>` 补齐 `aria-label`，移动端目录抽屉新增焦点陷阱，代码块复制新增 `role="status"` 状态播报，页脚外链补齐 `noreferrer`；`@media print` 重置暗色模式 CSS 变量并修复代码块与宽表格打印裁切、隐藏 `.skip-link`；修复代码块焦点框被裁切及深色块对比度不足、窄屏标题与面包屑溢出、`--rack-header-height` 10px 偏移偏差、以及移动端 `.site-nav` 层叠与全宽展开问题。
+
+### 优化
+
+- 桌面端 sticky 侧边栏（`.home-sidebar` / `.article-sidebar`）增加视口最大高度与内部滚动，避免长目录超出视口无法触及。
+- 移动端高频交互按钮（导航菜单、搜索、主题切换、目录开关、分享栏、返回顶部等）触控热区提升至 `44×44px`。
+
 ## [0.11.3] - 2026-12-01
 
 ### 修复
@@ -586,6 +600,7 @@ Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。�
 
 - Rackora 首个可安装预览版本，包含基础 Halo 路由、极简布局和低图片模式。
 
+[0.11.4]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.4
 [0.11.3]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.3
 [0.11.2]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.2
 [0.11.1]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.1

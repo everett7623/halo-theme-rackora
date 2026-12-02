@@ -71,27 +71,30 @@
           th:text="${site.subtitle}"
         ></p>
       </div>
-      <nav
-        class="profile-socials"
-        th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '社交账号' : 'Social profiles'}"
-        th:if="${not #lists.isEmpty(theme.config.basic.socials)}"
+      <th:block
+        th:with="validSocials = ${not #lists.isEmpty(theme.config.basic.socials) ? theme.config.basic.socials.?[not #strings.isEmpty(name) and not #strings.isEmpty(url)] : null}"
       >
-        <a
-          th:each="social : ${theme.config.basic.socials}"
-          th:if="${not #strings.isEmpty(social.name) and not #strings.isEmpty(social.url)}"
-          th:href="@{${social.url}}"
-          th:title="${social.name}"
-          th:attr="aria-label=${social.name}"
-          target="_blank"
-          rel="me noopener noreferrer"
+        <nav
+          class="profile-socials"
+          th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '社交账号' : 'Social profiles'}"
+          th:if="${not #lists.isEmpty(validSocials)}"
         >
-          <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
-        </a>
-      </nav>
+          <a
+            th:each="social : ${validSocials}"
+            th:href="@{${social.url}}"
+            th:title="${social.name}"
+            th:attr="aria-label=${social.name}"
+            target="_blank"
+            rel="me noopener noreferrer"
+          >
+            <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
+          </a>
+        </nav>
+      </th:block>
     </header>
     <div
       class="article-content"
-      th:utext="${singlePage.content.content}"
+      th:utext="${singlePage.content?.content}"
       data-article-content
       th:attr="data-image-lightbox=${theme.config.post?.show_image_lightbox == null or theme.config.post.show_image_lightbox}"
     ></div>

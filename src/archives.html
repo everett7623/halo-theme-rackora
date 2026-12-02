@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="archives.page > 1 ? ((#strings.endsWith(site.routes.archivesUri, '/') ? #strings.substring(site.routes.archivesUri, 0, #strings.length(site.routes.archivesUri) - 1) : site.routes.archivesUri) + '/page/' + archives.page) : site.routes.archivesUri"
       title="(theme.config.basic.ui_language == 'zh-CN' ? '全部文章' : 'Archives') + ' - ' + site.title + (archives.page > 1 ? (theme.config.basic.ui_language == 'zh-CN' ? ' - 第 ' + archives.page + ' 页' : ' - Page ' + archives.page) : '')"
-      description="site.seo.description ?: site.subtitle"
+      description="site.seo?.description ?: site.subtitle"
       image="site.logo"
       type="website"
     ></include>

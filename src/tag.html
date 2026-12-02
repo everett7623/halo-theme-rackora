@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="posts.page > 1 ? ((#strings.endsWith(tag.status.permalink, '/') ? #strings.substring(tag.status.permalink, 0, #strings.length(tag.status.permalink) - 1) : tag.status.permalink) + '/page/' + posts.page) : tag.status.permalink"
       title="tag.spec.displayName + ' - ' + site.title + (posts.page > 1 ? (theme.config.basic.ui_language == 'zh-CN' ? ' - 第 ' + posts.page + ' 页' : ' - Page ' + posts.page) : '')"
-      description="#annotations.get(tag, 'rackora_description') ?: site.seo.description"
+      description="#annotations.get(tag, 'rackora_description') ?: site.seo?.description"
       image="tag.spec.cover ?: site.logo"
       type="website"
     ></include>

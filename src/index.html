@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="posts.page > 1 ? '/page/' + posts.page : '/'"
       title="site.title + (posts.page > 1 ? (theme.config.basic.ui_language == 'zh-CN' ? ' - 第 ' + posts.page + ' 页' : ' - Page ' + posts.page) : '')"
-      description="site.seo.description ?: site.subtitle"
+      description="site.seo?.description ?: site.subtitle"
       image="site.logo"
       type="website"
     ></include>
@@ -17,19 +17,40 @@
     <th:block
       th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},orgId = ${siteBase + '#organization'}"
     >
-      <script type="application/ld+json" th:inline="javascript">
+      <script
+        type="application/ld+json"
+        th:if="${pluginFinder.available('PluginSearchWidget')}"
+        th:inline="javascript"
+      >
         {
           "@context": "https://schema.org",
           "@type": "WebSite",
           "name": /*[[${site.title}]]*/ "站点标题",
           "url": /*[[${siteBase + '/'}]]*/ "https://example.com/",
-          "description": /*[[${site.seo.description}]]*/ "",
+          "description": /*[[${site.seo?.description ?: ''}]]*/ "",
           "inLanguage": /*[[${theme.config.basic.site_language ?: 'en-US'}]]*/ "en-US",
           "potentialAction": {
             "@type": "SearchAction",
             "target": /*[[${siteBase + '/search?keyword={search_term_string}'}]]*/ "https://example.com/search?keyword={search_term_string}",
             "query-input": "required name=search_term_string"
           },
+          "publisher": {
+            "@id": /*[[${orgId}]]*/ "https://example.com#organization"
+          }
+        }
+      </script>
+      <script
+        type="application/ld+json"
+        th:unless="${pluginFinder.available('PluginSearchWidget')}"
+        th:inline="javascript"
+      >
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": /*[[${site.title}]]*/ "站点标题",
+          "url": /*[[${siteBase + '/'}]]*/ "https://example.com/",
+          "description": /*[[${site.seo?.description ?: ''}]]*/ "",
+          "inLanguage": /*[[${theme.config.basic.site_language ?: 'en-US'}]]*/ "en-US",
           "publisher": {
             "@id": /*[[${orgId}]]*/ "https://example.com#organization"
           }
@@ -47,7 +68,7 @@
             "@type": "ImageObject",
             "url": /*[[${logoAbs}]]*/ "https://example.com/logo.svg"
           },
-          "sameAs": /*[[${not #lists.isEmpty(theme.config.basic.socials) ? theme.config.basic.socials.?[not #strings.isEmpty(url)].![url] : {}}]]*/ []
+          "sameAs": /*[[${not #lists.isEmpty(theme.config.basic.socials) ? theme.config.basic.socials.?[not #strings.isEmpty(url) and (#strings.startsWith(url, 'https://') or #strings.startsWith(url, 'http://'))].![url] : {}}]]*/ []
         }
       </script>
     </th:block>
@@ -144,23 +165,26 @@
               th:text="${site.subtitle ?: (isZhCN ? '清晰而用心的独立出版。' : 'Independent publishing with clarity and care.')}"
             ></p>
           </div>
-          <nav
-            class="profile-socials"
-            th:attr="aria-label=${isZhCN ? '社交账号' : 'Social profiles'}"
-            th:if="${not #lists.isEmpty(theme.config.basic.socials)}"
+          <th:block
+            th:with="validSocials = ${not #lists.isEmpty(theme.config.basic.socials) ? theme.config.basic.socials.?[not #strings.isEmpty(name) and not #strings.isEmpty(url)] : null}"
           >
-            <a
-              th:each="social : ${theme.config.basic.socials}"
-              th:if="${not #strings.isEmpty(social.name) and not #strings.isEmpty(social.url)}"
-              th:href="@{${social.url}}"
-              th:title="${social.name}"
-              th:attr="aria-label=${social.name}"
-              target="_blank"
-              rel="me noopener noreferrer"
+            <nav
+              class="profile-socials"
+              th:attr="aria-label=${isZhCN ? '社交账号' : 'Social profiles'}"
+              th:if="${not #lists.isEmpty(validSocials)}"
             >
-              <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
-            </a>
-          </nav>
+              <a
+                th:each="social : ${validSocials}"
+                th:href="@{${social.url}}"
+                th:title="${social.name}"
+                th:attr="aria-label=${social.name}"
+                target="_blank"
+                rel="me noopener noreferrer"
+              >
+                <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
+              </a>
+            </nav>
+          </th:block>
         </th:block>
 
         <dl
@@ -206,7 +230,7 @@
               <li th:each="category : ${homeCategories}">
                 <a th:href="@{${category.status.permalink}}">
                   <span th:text="${category.spec.displayName}">分类</span>
-                  <small th:text="${category.postCount}">0</small>
+                  <small th:text="${category.postCount ?: 0}">0</small>
                 </a>
               </li>
             </ul>
@@ -227,7 +251,7 @@
               >
             </header>
             <ul class="sidebar-tag-list" data-popular-tags th:attr="data-tag-limit=${homeTagCount}">
-              <li th:each="tag : ${homeTags}" th:attr="data-tag-count=${tag.postCount}">
+              <li th:each="tag : ${homeTags}" th:attr="data-tag-count=${tag.postCount ?: 0}">
                 <a th:href="@{${tag.status.permalink}}" th:text="${tag.spec.displayName}">Tag</a>
               </li>
             </ul>

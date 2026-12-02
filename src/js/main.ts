@@ -267,7 +267,10 @@ function initBackToTop(): void {
     window.requestAnimationFrame(update);
   };
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  button.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  button.addEventListener("click", () => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  });
   update();
 }
 
@@ -282,8 +285,14 @@ function initSearchShortcut(): void {
     ) {
       return;
     }
+    if (document.querySelector("dialog[open]")) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (
+      target?.isContentEditable ||
+      target?.closest("input, textarea, select, [contenteditable]")
+    ) {
+      return;
+    }
     const searchWidget = (window as Window & { SearchWidget?: { open?: () => void } }).SearchWidget;
     if (typeof searchWidget?.open === "function") {
       event.preventDefault();
@@ -295,8 +304,19 @@ function initSearchShortcut(): void {
 function parseCalendarDateUtc(value: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return null;
-  const [, year, month, day] = match;
-  return Date.UTC(Number(year), Number(month) - 1, Number(day));
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utc = Date.UTC(year, month - 1, day);
+  const check = new Date(utc);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return utc;
 }
 
 function initSiteUptime(): void {

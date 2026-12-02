@@ -84,7 +84,7 @@ spec:
               help: "填写完整的 https://、mailto: 或其他有效链接。"
               value: ""
               validation: required
-        - $formkit: url
+        - $formkit: text
           name: rss_url
           id: rss_url
           label: RSS 地址

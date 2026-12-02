@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="posts.page > 1 ? ((#strings.endsWith(category.status.permalink, '/') ? #strings.substring(category.status.permalink, 0, #strings.length(category.status.permalink) - 1) : category.status.permalink) + '/page/' + posts.page) : category.status.permalink"
       title="category.spec.displayName + ' - ' + site.title + (posts.page > 1 ? (theme.config.basic.ui_language == 'zh-CN' ? ' - 第 ' + posts.page + ' 页' : ' - Page ' + posts.page) : '')"
-      description="category.spec.description ?: site.seo.description"
+      description="category.spec.description ?: site.seo?.description"
       image="category.spec.cover ?: site.logo"
       type="website"
     ></include>
@@ -41,7 +41,11 @@
       th:if="${not #strings.isEmpty(featuredPostName)}"
       th:with="featuredPost = ${postFinder.getByName(featuredPostName)}"
     >
-      <aside class="featured-entry" th:if="${featuredPost != null}">
+      <aside
+        class="featured-entry"
+        th:if="${featuredPost != null}"
+        th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '精选内容' : 'Featured post'}"
+      >
         <small th:text="${theme.config.basic.ui_language == 'zh-CN' ? '精选内容' : 'Featured'}"
           >Featured</small
         >

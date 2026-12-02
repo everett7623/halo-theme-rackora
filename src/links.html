@@ -1,11 +1,15 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|${linksTitle} - ${site.title}|">Links</title>
+    <title
+      th:text="|${not #strings.isEmpty(linksTitle) ? linksTitle : (theme.config.basic.ui_language == 'zh-CN' ? '友情链接' : 'Links')} - ${site.title}|"
+    >
+      Links
+    </title>
     <include
       src="seo-head.html"
       path="'/links'"
-      title="linksTitle + ' - ' + site.title"
-      description="site.seo.description ?: site.subtitle"
+      title="(not #strings.isEmpty(linksTitle) ? linksTitle : (theme.config.basic.ui_language == 'zh-CN' ? '友情链接' : 'Links')) + ' - ' + site.title"
+      description="site.seo?.description ?: site.subtitle"
       image="site.logo"
       type="website"
     ></include>
@@ -18,7 +22,11 @@
     >
       Connections
     </p>
-    <h1 th:text="${linksTitle}">Links</h1>
+    <h1
+      th:text="${not #strings.isEmpty(linksTitle) ? linksTitle : (theme.config.basic.ui_language == 'zh-CN' ? '友情链接' : 'Links')}"
+    >
+      Links
+    </h1>
     <p
       th:text="${theme.config.basic.ui_language == 'zh-CN' ? '发现值得长期阅读的独立网站与创作者。' : 'Independent sites and creators worth following.'}"
     >
@@ -34,6 +42,7 @@
     <a
       th:href="@{/links}"
       th:classappend="${group == null} ? ' is-active'"
+      th:attr="aria-current=${group == null ? 'page' : null}"
       th:text="${theme.config.basic.ui_language == 'zh-CN' ? '全部' : 'All'}"
       >All</a
     >
@@ -41,6 +50,7 @@
       th:each="item : ${simpleGroups}"
       th:href="@{/links(group=${item.metadata.name})}"
       th:classappend="${group == item.metadata.name} ? ' is-active'"
+      th:attr="aria-current=${group == item.metadata.name ? 'page' : null}"
       th:text="${item.spec.displayName}"
     ></a>
   </nav>
@@ -82,8 +92,17 @@
     </p>
   </div>
 
-  <section class="comments comments--page" th:if="${haloCommentEnabled}">
-    <h2 th:text="${theme.config.basic.ui_language == 'zh-CN' ? '留言' : 'Messages'}">Messages</h2>
+  <section
+    class="comments comments--page"
+    th:if="${haloCommentEnabled}"
+    aria-labelledby="comments-title"
+  >
+    <h2
+      id="comments-title"
+      th:text="${theme.config.basic.ui_language == 'zh-CN' ? '留言' : 'Messages'}"
+    >
+      Messages
+    </h2>
     <halo:comment group="plugin.halo.run" kind="Plugin" th:attr="name=${pluginName}" />
   </section>
 </include>

@@ -1126,7 +1126,7 @@ assert.match(
 );
 assert.match(
   post,
-  /th:if="\$\{showPostComments\}"[\s\S]*?commentFinder\.list\([\s\S]*?th:if="\$\{not #lists\.isEmpty\(sidebarComments\.items\)\}"/,
+  /th:if="\$\{showPostComments\}"[\s\S]*?commentFinder\.list\([\s\S]*?th:if="\$\{not #lists\.isEmpty\(sidebarComments\?\.items\)\}"/,
   "sidebar recent comments must hide when the comment list is empty",
 );
 assert.match(
@@ -1945,8 +1945,23 @@ for (const [label, source] of [
   );
   assert.match(
     source,
-    /<th:block th:with="cursor = \$\{postFinder\.cursor\(post\.metadata\.name\)\}">[\s\S]*?th:if="\$\{cursor\.hasPrevious\(\) or cursor\.hasNext\(\)\}"/,
-    `${label} must bind cursor before checking hasPrevious/hasNext so single-post sites omit empty post navigation`,
+    /<th:block th:with="cursor = \$\{postFinder\.cursor\(post\.metadata\.name\)\}">[\s\S]*?th:if="\$\{cursor != null and \(cursor\.hasPrevious\(\) or cursor\.hasNext\(\)\)\}"/,
+    `${label} must bind cursor and guard against null before checking hasPrevious/hasNext`,
+  );
+  assert.match(
+    source,
+    /property="article:author"[\s\S]*?th:if="\$\{post\.owner != null and not #strings\.isEmpty\(post\.owner\.displayName\)\}"/,
+    `${label} article:author must guard against null post.owner`,
+  );
+  assert.match(
+    source,
+    /th:utext="\$\{post\.content\?\.content\}"/,
+    `${label} must use null-safe navigation on post.content`,
+  );
+  assert.match(
+    source,
+    /<nav[\s\S]*?data-toc[\s\S]*?aria-label=/,
+    `${label} TOC landmark must have an accessible label`,
   );
 }
 assert.match(
@@ -1976,8 +1991,8 @@ assert.match(
 );
 assert.match(
   home,
-  /not #lists\.isEmpty\(theme\.config\.basic\.socials\) \? theme\.config\.basic\.socials\.\?\[not #strings\.isEmpty\(url\)\]\.!\[url\] : \{\}/,
-  "Organization JSON-LD sameAs must guard against null or empty socials",
+  /not #lists\.isEmpty\(theme\.config\.basic\.socials\) \? theme\.config\.basic\.socials\.\?\[not #strings\.isEmpty\(url\) and \(#strings\.startsWith\(url, 'https:\/\/'\) or #strings\.startsWith\(url, 'http:\/\/'\)\)\]\.!\[url\] : \{\}/,
+  "Organization JSON-LD sameAs must guard against null/empty socials and filter to http(s) URLs",
 );
 assert.match(
   home,
@@ -1988,6 +2003,97 @@ assert.match(
   adSlot,
   /theme\.config\.monetization\?\.enabled/,
   "ad-slot must use null-safe navigation on theme.config.monetization",
+);
+assert.match(
+  settingsSource,
+  /\$formkit: text\s+name: rss_url/,
+  "rss_url setting must use text input so relative paths like /rss.xml pass validation",
+);
+assert.match(
+  seoHead,
+  /#strings\.isEmpty\(canonicalPath\) \? \(canonicalBase \+ '\/'\)/,
+  "seo-head must guard against null or empty canonicalPath",
+);
+assert.match(
+  layout,
+  /aria-label=\$\{site\.title \+ \(theme\.config\.basic\.ui_language == 'zh-CN' \? ' - 返回首页' : ' - Back to home'\)\}/,
+  "brand link accessible name must include visible site title (WCAG 2.5.3)",
+);
+assert.match(
+  singlePage,
+  /type="website"/,
+  "generic single pages should use og:type website to match WebPage JSON-LD",
+);
+assert.match(
+  singlePage,
+  /th:utext="\$\{singlePage\.content\?\.content\}"/,
+  "single page must use null-safe navigation on singlePage.content",
+);
+assert.match(
+  aboutPage,
+  /th:utext="\$\{singlePage\.content\?\.content\}"/,
+  "about page must use null-safe navigation on singlePage.content",
+);
+for (const pageName of [
+  "src/index.html",
+  "src/archives.html",
+  "src/author.html",
+  "src/categories.html",
+  "src/category.html",
+  "src/links.html",
+  "src/tag.html",
+  "src/tags.html",
+]) {
+  assert.doesNotMatch(
+    await read(pageName),
+    /site\.seo\.description/,
+    `${pageName} must use null-safe site.seo?.description`,
+  );
+}
+assert.match(
+  mainScript,
+  /prefers-reduced-motion: reduce[\s\S]*?behavior: reducedMotion \? "auto" : "smooth"/,
+  "back-to-top must respect prefers-reduced-motion",
+);
+assert.match(
+  mainScript,
+  /document\.querySelector\("dialog\[open\]"\)/,
+  "search shortcut must not trigger while a modal dialog is open",
+);
+assert.match(
+  mainScript,
+  /check\.getUTCFullYear\(\) !== year/,
+  "parseCalendarDateUtc must reject overflow dates like Feb 31",
+);
+assert.match(
+  postScript,
+  /window\.scrollY > 0 &&[\s\S]*?scrollHeight > window\.innerHeight \+ 2/,
+  "TOC bottom highlight must not activate on unscrollable short articles",
+);
+assert.match(
+  postScript,
+  /try\s*\{\s*await navigator\.clipboard\.writeText\(value\);\s*return;\s*\}\s*catch/,
+  "copyText must fall back to execCommand when navigator.clipboard.writeText rejects",
+);
+assert.match(
+  postScript,
+  /data-code-copy-status[\s\S]*?role["'],\s*["']status["']/,
+  "code copy actions must announce status via a live region",
+);
+assert.match(
+  postScript,
+  /function resolveShareUrl\(/,
+  "share controls must safely parse URLs without throwing",
+);
+assert.match(
+  mainStyles,
+  /@media print\s*\{\s*:root,[\s\S]*?--rack-ink:\s*#000000/,
+  "print styles must reset dark-mode CSS custom properties for readable output",
+);
+assert.match(
+  mainStyles,
+  /\.code-block pre:focus-visible\s*\{[\s\S]*?outline-offset:\s*-2px/,
+  "scrollable code blocks must keep focus rings visible inside overflow:hidden containers",
 );
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,

@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="site.routes.categoriesUri"
       title="(theme.config.basic.ui_language == 'zh-CN' ? '全部分类' : 'Categories') + ' - ' + site.title"
-      description="site.seo.description ?: site.subtitle"
+      description="site.seo?.description ?: site.subtitle"
       image="site.logo"
       type="website"
     ></include>
@@ -30,7 +30,7 @@
     <li th:each="category : ${categories}">
       <a th:href="@{${category.status.permalink}}">
         <strong th:text="${category.spec.displayName}">Category</strong>
-        <span class="taxonomy-grid__count" th:text="${category.postCount}">0</span>
+        <span class="taxonomy-grid__count" th:text="${category.postCount ?: 0}">0</span>
         <span
           th:text="${category.spec.description ?: (theme.config.basic.ui_language == 'zh-CN' ? '查看该分类下的全部内容' : 'View every post in this category')}"
         ></span>

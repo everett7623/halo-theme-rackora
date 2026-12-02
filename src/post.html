@@ -19,7 +19,11 @@
       th:if="${post.status.lastModifyTime != null or post.spec.publishTime != null}"
       th:content="${post.status.lastModifyTime != null and (post.spec.publishTime == null or post.status.lastModifyTime.isAfter(post.spec.publishTime)) ? post.status.lastModifyTime : post.spec.publishTime}"
     />
-    <meta property="article:author" th:content="${post.owner.displayName}" />
+    <meta
+      property="article:author"
+      th:if="${post.owner != null and not #strings.isEmpty(post.owner.displayName)}"
+      th:content="${post.owner.displayName}"
+    />
     <meta
       property="article:section"
       th:if="${not #lists.isEmpty(post.categories)}"
@@ -38,7 +42,7 @@
       th:if="${#annotations.getOrDefault(post, 'rackora_index_policy', 'inherit') == 'noindex'}"
     />
     <th:block
-      th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},postUrl = ${(#strings.startsWith(post.status.permalink, 'https://') or #strings.startsWith(post.status.permalink, 'http://')) ? post.status.permalink : siteBase + (#strings.startsWith(post.status.permalink, '/') ? post.status.permalink : '/' + post.status.permalink)},authorUrl = ${(#strings.startsWith(post.owner.permalink, 'https://') or #strings.startsWith(post.owner.permalink, 'http://')) ? post.owner.permalink : siteBase + (#strings.startsWith(post.owner.permalink, '/') ? post.owner.permalink : '/' + post.owner.permalink)},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},imageRaw = ${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : logoRaw},imageAbs = ${(#strings.startsWith(imageRaw, 'https://') or #strings.startsWith(imageRaw, 'http://')) ? imageRaw : siteBase + (#strings.startsWith(imageRaw, '/') ? imageRaw : '/' + imageRaw)},orgId = ${siteBase + '#organization'}"
+      th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},postPath = ${post.status.permalink ?: '/'},postUrl = ${(#strings.startsWith(postPath, 'https://') or #strings.startsWith(postPath, 'http://')) ? postPath : siteBase + (#strings.startsWith(postPath, '/') ? postPath : '/' + postPath)},authorName = ${post.owner != null and not #strings.isEmpty(post.owner.displayName) ? post.owner.displayName : site.title},authorUrl = ${post.owner != null and not #strings.isEmpty(post.owner.permalink) ? ((#strings.startsWith(post.owner.permalink, 'https://') or #strings.startsWith(post.owner.permalink, 'http://')) ? post.owner.permalink : siteBase + (#strings.startsWith(post.owner.permalink, '/') ? post.owner.permalink : '/' + post.owner.permalink)) : siteBase + '/'},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},imageRaw = ${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : logoRaw},imageAbs = ${(#strings.startsWith(imageRaw, 'https://') or #strings.startsWith(imageRaw, 'http://')) ? imageRaw : siteBase + (#strings.startsWith(imageRaw, '/') ? imageRaw : '/' + imageRaw)},orgId = ${siteBase + '#organization'}"
     >
       <script type="application/ld+json" th:inline="javascript">
         {
@@ -55,11 +59,11 @@
           "keywords": /*[[${not #lists.isEmpty(post.tags) ? #strings.listJoin(post.tags.![spec.displayName], ', ') : ''}]]*/ "",
           "articleSection": /*[[${not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : ''}]]*/ "",
           "inLanguage": /*[[${theme.config.basic.site_language ?: 'en-US'}]]*/ "en-US",
-          "datePublished": /*[[${post.spec.publishTime}]]*/ "2026-01-01T00:00:00Z",
-          "dateModified": /*[[${post.status.lastModifyTime != null and (post.spec.publishTime == null or post.status.lastModifyTime.isAfter(post.spec.publishTime)) ? post.status.lastModifyTime : post.spec.publishTime}]]*/ "2026-01-01T00:00:00Z",
+          "datePublished": /*[[${post.spec.publishTime ?: ''}]]*/ "2026-01-01T00:00:00Z",
+          "dateModified": /*[[${(post.status.lastModifyTime != null and (post.spec.publishTime == null or post.status.lastModifyTime.isAfter(post.spec.publishTime)) ? post.status.lastModifyTime : post.spec.publishTime) ?: ''}]]*/ "2026-01-01T00:00:00Z",
           "author": {
             "@type": "Person",
-            "name": /*[[${post.owner.displayName}]]*/ "Author",
+            "name": /*[[${authorName}]]*/ "Author",
             "url": /*[[${authorUrl}]]*/ "https://example.com/authors/author"
           },
           "publisher": {
@@ -90,9 +94,15 @@
       data-article
       itemscope
       itemtype="https://schema.org/BlogPosting"
-      th:attr="itemid=${post.status.permalink}"
+      th:with="articleSiteUrl = ${site.url ?: ''},articleSiteBase = ${#strings.endsWith(articleSiteUrl, '/') ? #strings.substring(articleSiteUrl, 0, #strings.length(articleSiteUrl) - 1) : articleSiteUrl},articlePath = ${post.status.permalink ?: '/'},articleUrl = ${(#strings.startsWith(articlePath, 'https://') or #strings.startsWith(articlePath, 'http://')) ? articlePath : articleSiteBase + (#strings.startsWith(articlePath, '/') ? articlePath : '/' + articlePath)},articleLogoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},articleImageRaw = ${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : articleLogoRaw},articleImageAbs = ${(#strings.startsWith(articleImageRaw, 'https://') or #strings.startsWith(articleImageRaw, 'http://')) ? articleImageRaw : articleSiteBase + (#strings.startsWith(articleImageRaw, '/') ? articleImageRaw : '/' + articleImageRaw)}"
+      th:attr="itemid=${articleUrl}"
     >
-      <link itemprop="mainEntityOfPage" th:href="@{${post.status.permalink}}" />
+      <link itemprop="mainEntityOfPage" th:href="${articleUrl}" />
+      <link
+        itemprop="image"
+        th:if="${not ((imageMode == 'article' or imageMode == 'all') and not #strings.isEmpty(post.spec.cover))}"
+        th:href="${articleImageAbs}"
+      />
       <meta itemprop="inLanguage" th:content="${theme.config.basic.site_language ?: 'en-US'}" />
       <span
         hidden
@@ -153,13 +163,26 @@
           th:text="${post.status.excerpt}"
         ></p>
         <div class="article-meta">
-          <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+          <span
+            th:if="${post.owner != null and not #strings.isEmpty(post.owner.displayName)}"
+            itemprop="author"
+            itemscope
+            itemtype="https://schema.org/Person"
+          >
             <a
+              th:if="${not #strings.isEmpty(post.owner.permalink)}"
               class="article-author"
               itemprop="url"
               th:href="@{${post.owner.permalink}}"
               rel="author"
               ><span itemprop="name" th:text="${post.owner.displayName}">Author</span></a
+            >
+            <span
+              th:if="${#strings.isEmpty(post.owner.permalink)}"
+              class="article-author"
+              itemprop="name"
+              th:text="${post.owner.displayName}"
+              >Author</span
             >
           </span>
           <time
@@ -237,7 +260,7 @@
         id="article-content"
         class="article-content"
         itemprop="articleBody"
-        th:utext="${post.content.content}"
+        th:utext="${post.content?.content}"
         data-article-content
         th:attr="data-image-lightbox=${showImageLightbox}"
       ></div>
@@ -251,6 +274,7 @@
         >
           <div
             class="article-tags"
+            role="group"
             th:if="${not #lists.isEmpty(post.tags)}"
             th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '文章标签' : 'Post tags'}"
           >
@@ -296,54 +320,66 @@
           </ol>
         </aside>
 
-        <aside
-          class="related-posts"
+        <th:block
           th:if="${showRelatedPosts and not #lists.isEmpty(post.categories)}"
           th:with="relatedPosts = ${postFinder.list({page: 1, size: relatedPostCount + 1, categoryName: post.categories[0].metadata.name, sort: {'spec.publishTime,desc'}})}"
-          th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
         >
-          <h2 th:text="${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}">
-            Related posts
-          </h2>
-          <ol>
-            <li
-              th:each="relatedPost : ${relatedPosts.items}"
-              th:if="${relatedPost.metadata.name != post.metadata.name}"
+          <aside
+            class="related-posts"
+            th:if="${relatedPosts != null and not #lists.isEmpty(relatedPosts.items) and (#lists.size(relatedPosts.items) > 1 or relatedPosts.items[0].metadata.name != post.metadata.name)}"
+            th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
+          >
+            <h2
+              th:text="${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
             >
-              <a
-                th:href="@{${relatedPost.status.permalink}}"
-                th:text="${relatedPost.spec.title}"
-              ></a>
-            </li>
-          </ol>
-        </aside>
+              Related posts
+            </h2>
+            <ol>
+              <li
+                th:each="relatedPost : ${relatedPosts.items}"
+                th:if="${relatedPost.metadata.name != post.metadata.name}"
+              >
+                <a
+                  th:href="@{${relatedPost.status.permalink}}"
+                  th:text="${relatedPost.spec.title}"
+                ></a>
+              </li>
+            </ol>
+          </aside>
+        </th:block>
 
-        <aside
-          class="related-posts"
+        <th:block
           th:if="${showRelatedPosts and #lists.isEmpty(post.categories) and not #lists.isEmpty(post.tags)}"
           th:with="relatedPosts = ${postFinder.list({page: 1, size: relatedPostCount + 1, tagName: post.tags[0].metadata.name, sort: {'spec.publishTime,desc'}})}"
-          th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
         >
-          <h2 th:text="${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}">
-            Related posts
-          </h2>
-          <ol>
-            <li
-              th:each="relatedPost : ${relatedPosts.items}"
-              th:if="${relatedPost.metadata.name != post.metadata.name}"
+          <aside
+            class="related-posts"
+            th:if="${relatedPosts != null and not #lists.isEmpty(relatedPosts.items) and (#lists.size(relatedPosts.items) > 1 or relatedPosts.items[0].metadata.name != post.metadata.name)}"
+            th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
+          >
+            <h2
+              th:text="${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
             >
-              <a
-                th:href="@{${relatedPost.status.permalink}}"
-                th:text="${relatedPost.spec.title}"
-              ></a>
-            </li>
-          </ol>
-        </aside>
+              Related posts
+            </h2>
+            <ol>
+              <li
+                th:each="relatedPost : ${relatedPosts.items}"
+                th:if="${relatedPost.metadata.name != post.metadata.name}"
+              >
+                <a
+                  th:href="@{${relatedPost.status.permalink}}"
+                  th:text="${relatedPost.spec.title}"
+                ></a>
+              </li>
+            </ol>
+          </aside>
+        </th:block>
 
         <aside
           class="article-license"
           th:if="${showPostLicense}"
-          th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},licensePermalink = ${(#strings.startsWith(post.status.permalink, 'https://') or #strings.startsWith(post.status.permalink, 'http://')) ? post.status.permalink : siteBase + (#strings.startsWith(post.status.permalink, '/') ? post.status.permalink : '/' + post.status.permalink)}"
+          th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},licensePermalink = ${(#strings.startsWith(post.status.permalink, 'https://') or #strings.startsWith(post.status.permalink, 'http://')) ? post.status.permalink : siteBase + (#strings.startsWith(post.status.permalink, '/') ? post.status.permalink : '/' + post.status.permalink)}"
           th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '作者与版权声明' : 'Author and copyright notice'}"
         >
           <div class="article-license__lead">
@@ -351,7 +387,7 @@
             <a th:href="@{${post.status.permalink}}" th:text="${licensePermalink}"></a>
           </div>
           <dl>
-            <div>
+            <div th:if="${post.owner != null and not #strings.isEmpty(post.owner.displayName)}">
               <dt th:text="${theme.config.basic.ui_language == 'zh-CN' ? '作者' : 'Author'}">
                 Author
               </dt>
@@ -387,7 +423,7 @@
         <th:block th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
           <nav
             class="post-navigation"
-            th:if="${cursor.hasPrevious() or cursor.hasNext()}"
+            th:if="${cursor != null and (cursor.hasPrevious() or cursor.hasNext())}"
             th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相邻文章' : 'Adjacent posts'}"
           >
             <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}">
@@ -432,25 +468,37 @@
             On this page
           </h2>
         </header>
-        <nav data-toc></nav>
+        <nav
+          data-toc
+          th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '本页目录' : 'Table of contents'}"
+        ></nav>
       </section>
 
-      <section
-        class="article-sidebar__section"
+      <th:block
         th:if="${showPostLatest}"
         th:with="sidebarPosts = ${postFinder.list({page: 1, size: postSidebarCount, sort: {'spec.publishTime,desc'}})}"
       >
-        <header class="article-sidebar__heading">
-          <h2 th:text="${theme.config.basic.ui_language == 'zh-CN' ? '最新文章' : 'Latest posts'}">
-            Latest posts
-          </h2>
-        </header>
-        <ol class="article-sidebar__posts">
-          <li th:each="sidebarPost : ${sidebarPosts.items}">
-            <a th:href="@{${sidebarPost.status.permalink}}" th:text="${sidebarPost.spec.title}"></a>
-          </li>
-        </ol>
-      </section>
+        <section
+          class="article-sidebar__section"
+          th:if="${not #lists.isEmpty(sidebarPosts?.items)}"
+        >
+          <header class="article-sidebar__heading">
+            <h2
+              th:text="${theme.config.basic.ui_language == 'zh-CN' ? '最新文章' : 'Latest posts'}"
+            >
+              Latest posts
+            </h2>
+          </header>
+          <ol class="article-sidebar__posts">
+            <li th:each="sidebarPost : ${sidebarPosts.items}">
+              <a
+                th:href="@{${sidebarPost.status.permalink}}"
+                th:text="${sidebarPost.spec.title}"
+              ></a>
+            </li>
+          </ol>
+        </section>
+      </th:block>
 
       <th:block
         th:if="${showPostComments}"
@@ -458,7 +506,7 @@
       >
         <section
           class="article-sidebar__section"
-          th:if="${not #lists.isEmpty(sidebarComments.items)}"
+          th:if="${not #lists.isEmpty(sidebarComments?.items)}"
         >
           <header class="article-sidebar__heading">
             <h2

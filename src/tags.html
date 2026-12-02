@@ -9,7 +9,7 @@
       src="seo-head.html"
       path="site.routes.tagsUri"
       title="(theme.config.basic.ui_language == 'zh-CN' ? '全部标签' : 'Tags') + ' - ' + site.title"
-      description="site.seo.description ?: site.subtitle"
+      description="site.seo?.description ?: site.subtitle"
       image="site.logo"
       type="website"
     ></include>
@@ -29,7 +29,7 @@
     <li th:each="tag : ${tags}">
       <a th:href="@{${tag.status.permalink}}">
         <span th:text="${tag.spec.displayName}">Tag</span>
-        <small th:text="${tag.postCount}">0</small>
+        <small th:text="${tag.postCount ?: 0}">0</small>
       </a>
     </li>
   </ul>

@@ -167,7 +167,11 @@ function initTableOfContents(content: HTMLElement): void {
       if (heading.getBoundingClientRect().top > marker) break;
       activeHeading = heading;
     }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    if (
+      window.scrollY > 0 &&
+      document.documentElement.scrollHeight > window.innerHeight + 2 &&
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+    ) {
       activeHeading = headings.at(-1) || activeHeading;
     }
     setActiveLink(activeHeading.id);
@@ -243,7 +247,30 @@ function initMobileToc(section: HTMLElement, navigation: HTMLElement): void {
     if ((event.target as Element).closest("a")) close();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) close(true);
+    if (panel.hidden) return;
+    if (event.key === "Escape") {
+      close(true);
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusables = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => !element.hidden);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (event.shiftKey) {
+      if (!active || active === first || !panel.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!active || active === last || !panel.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
   });
   window.addEventListener("resize", () => {
     if (window.innerWidth > 960 && !panel.hidden) close();
@@ -265,19 +292,30 @@ function languageName(code: HTMLElement, pre?: HTMLElement | null): string {
 
 async function copyText(value: string): Promise<void> {
   if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(value);
-    return;
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // 权限策略或非聚焦状态下 clipboard.writeText 可能被拒绝，继续回退到 execCommand。
+    }
   }
 
   const textarea = document.createElement("textarea");
   textarea.value = value;
+  textarea.readOnly = true;
+  textarea.setAttribute("aria-hidden", "true");
   textarea.style.position = "fixed";
   textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
   document.body.append(textarea);
-  textarea.select();
-  const copied = document.execCommand("copy");
-  textarea.remove();
-  if (!copied) throw new Error("Copy command failed");
+  try {
+    textarea.select();
+    textarea.setSelectionRange(0, value.length);
+    const copied = document.execCommand("copy");
+    if (!copied) throw new Error("Copy command failed");
+  } finally {
+    textarea.remove();
+  }
 }
 
 const codeCopyTimers = new WeakMap<HTMLButtonElement, number>();
@@ -285,6 +323,15 @@ const codeCopyTimers = new WeakMap<HTMLButtonElement, number>();
 function initCodeBlocks(content: HTMLElement): void {
   const defaultCopyLabel = uiText("Copy code", "复制代码");
   const defaultCopyText = uiText("Copy", "复制");
+  let statusRegion = document.querySelector<HTMLElement>("[data-code-copy-status]");
+  if (!statusRegion) {
+    statusRegion = document.createElement("span");
+    statusRegion.className = "share-bar__status";
+    statusRegion.dataset.codeCopyStatus = "";
+    statusRegion.setAttribute("role", "status");
+    statusRegion.setAttribute("aria-live", "polite");
+    document.body.append(statusRegion);
+  }
   for (const pre of content.querySelectorAll<HTMLPreElement>("pre")) {
     if (pre.parentElement?.classList.contains("code-block")) continue;
     const code = pre.querySelector<HTMLElement>("code");
@@ -323,12 +370,14 @@ function initCodeBlocks(content: HTMLElement): void {
         button.classList.remove("is-failed");
         button.setAttribute("aria-label", copiedText);
         button.innerHTML = `<i data-lucide="check" aria-hidden="true"></i><span>${copiedText}</span>`;
+        statusRegion.textContent = uiText("Code copied", "代码已复制");
       } catch {
         const failedText = uiText("Copy failed", "复制失败");
         button.classList.add("is-failed");
         button.classList.remove("is-copied");
         button.setAttribute("aria-label", failedText);
         button.innerHTML = `<i data-lucide="x" aria-hidden="true"></i><span>${failedText}</span>`;
+        statusRegion.textContent = failedText;
       }
       document.dispatchEvent(new CustomEvent("rackora:icons"));
       codeCopyTimers.set(
@@ -337,6 +386,7 @@ function initCodeBlocks(content: HTMLElement): void {
           button.classList.remove("is-copied", "is-failed");
           button.setAttribute("aria-label", defaultCopyLabel);
           button.innerHTML = `<i data-lucide="copy" aria-hidden="true"></i><span>${defaultCopyText}</span>`;
+          statusRegion.textContent = "";
           document.dispatchEvent(new CustomEvent("rackora:icons"));
         }, 1600),
       );
@@ -371,22 +421,45 @@ function initTables(content: HTMLElement): void {
     const headers = headerRow
       ? Array.from(headerRow.querySelectorAll<HTMLTableCellElement>(":scope > th"))
       : [];
-    const names = headers.map((header) => normalizeHeader(header.textContent || ""));
+    const names: string[] = [];
+    for (const header of headers) {
+      const normalized = normalizeHeader(header.textContent || "");
+      const span = Math.max(1, header.colSpan || 1);
+      for (let count = 0; count < span; count += 1) {
+        names.push(normalized);
+      }
+    }
     const matches = names.filter((name) =>
       productKeywords.some((keyword) => name.includes(keyword)),
     );
     if (matches.length >= 2) table.classList.add("product-table");
 
-    for (const row of table.tBodies) {
-      for (const tableRow of Array.from(row.rows)) {
-        if (tableRow === headerRow) continue;
-        Array.from(tableRow.cells).forEach((cell, index) => {
-          const header = names[index];
-          if (!header) return;
-          if (/价格|售价|price/.test(header)) cell.dataset.column = "价格";
-          if (/购买|链接|buy/.test(header)) cell.dataset.column = "购买";
-        });
-      }
+    for (const body of table.tBodies) {
+      const occupied: boolean[][] = [];
+      Array.from(body.rows).forEach((tableRow, rowIndex) => {
+        if (tableRow === headerRow) return;
+        occupied[rowIndex] ||= [];
+        let colIndex = 0;
+        for (const cell of Array.from(tableRow.cells)) {
+          while (occupied[rowIndex][colIndex]) colIndex += 1;
+          const colSpan = Math.max(1, cell.colSpan || 1);
+          const rowSpan = Math.max(1, cell.rowSpan || 1);
+          for (let r = 0; r < rowSpan; r += 1) {
+            occupied[rowIndex + r] ||= [];
+            for (let c = 0; c < colSpan; c += 1) {
+              occupied[rowIndex + r][colIndex + c] = true;
+            }
+          }
+          if (colSpan === 1) {
+            const header = names[colIndex];
+            if (header) {
+              if (/购买|链接|buy/.test(header)) cell.dataset.column = "购买";
+              else if (/价格|售价|price/.test(header)) cell.dataset.column = "价格";
+            }
+          }
+          colIndex += colSpan;
+        }
+      });
     }
 
     const wrapper = document.createElement("div");
@@ -455,6 +528,14 @@ function showShareLinkFeedback(button: HTMLButtonElement, copied: boolean): void
   );
 }
 
+function resolveShareUrl(rawUrl: string): string {
+  try {
+    return new URL(rawUrl, window.location.origin).href;
+  } catch {
+    return window.location.href;
+  }
+}
+
 function initShareLink(): void {
   for (const bar of document.querySelectorAll<HTMLElement>("[data-share-bar]")) {
     if (!bar.querySelector("[data-share-link]") || bar.querySelector("[data-share-status]"))
@@ -472,7 +553,7 @@ function initShareLink(): void {
         button.dataset.shareUrl ||
         button.closest<HTMLElement>("[data-share-url]")?.dataset.shareUrl ||
         window.location.href;
-      const absolute = new URL(shareUrl, window.location.origin).href;
+      const absolute = resolveShareUrl(shareUrl);
       try {
         await copyText(absolute);
         showShareLinkFeedback(button, true);
@@ -485,32 +566,31 @@ function initShareLink(): void {
 }
 
 function initShareBar(): void {
-  const bar = document.querySelector<HTMLElement>("[data-share-bar]");
-  if (!bar) return;
+  for (const bar of document.querySelectorAll<HTMLElement>("[data-share-bar]")) {
+    const title = bar.dataset.shareTitle || document.title;
+    const sharePath = bar.dataset.shareUrl || window.location.pathname;
+    const url = resolveShareUrl(sharePath);
+    const encodedUrl = encodeURIComponent(url);
+    const encodedTitle = encodeURIComponent(title);
+    const encodedMessage = encodeURIComponent(`${title}\n${url}`);
 
-  const title = bar.dataset.shareTitle || document.title;
-  const sharePath = bar.dataset.shareUrl || window.location.pathname;
-  const url = new URL(sharePath, window.location.origin).href;
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
-  const encodedMessage = encodeURIComponent(`${title}\n${url}`);
+    const targets: Record<string, string> = {
+      x: `https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      reddit: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
+      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`,
+      whatsapp: `https://api.whatsapp.com/send?text=${encodedMessage}`,
+      weibo: `https://service.weibo.com/share/share.php?url=${encodedUrl}&title=${encodedTitle}`,
+      email: `mailto:?subject=${encodedTitle}&body=${encodedMessage}`,
+    };
 
-  const targets: Record<string, string> = {
-    x: `https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-    reddit: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
-    telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${encodedMessage}`,
-    weibo: `https://service.weibo.com/share/share.php?url=${encodedUrl}&title=${encodedTitle}`,
-    email: `mailto:?subject=${encodedTitle}&body=${encodedMessage}`,
-  };
-
-  for (const link of bar.querySelectorAll<HTMLAnchorElement>("[data-share]")) {
-    const href = targets[link.dataset.share || ""];
-    if (!href) continue;
-    const current = link.getAttribute("href");
-    if (!current || current === "#") link.href = href;
+    for (const link of bar.querySelectorAll<HTMLAnchorElement>("[data-share]")) {
+      const href = targets[link.dataset.share || ""];
+      if (!href) continue;
+      const current = link.getAttribute("href");
+      if (!current || current === "#") link.href = href;
+    }
   }
 }
 
@@ -613,12 +693,13 @@ function initLightbox(content: HTMLElement): void {
   const counter = dialog.querySelector<HTMLElement>(".image-lightbox__counter");
   let currentIndex = -1;
   let lastTrigger: HTMLElement | null = null;
+  let loadToken = 0;
   const close = (): void => dialog.close();
   const showImage = (index: number): void => {
     currentIndex = (index + zoomableImages.length) % zoomableImages.length;
     const target = zoomableImages[currentIndex];
+    const nextSrc = target.currentSrc || target.src;
     lastTrigger = target;
-    image.src = target.currentSrc || target.src;
     image.alt = target.alt || "";
     const captionText =
       target.closest("figure")?.querySelector("figcaption")?.textContent?.trim() ||
@@ -626,6 +707,19 @@ function initLightbox(content: HTMLElement): void {
     caption.textContent = captionText;
     caption.hidden = !captionText;
     if (counter) counter.textContent = `${currentIndex + 1} / ${zoomableImages.length}`;
+    if (image.getAttribute("src") !== nextSrc) {
+      loadToken += 1;
+      const token = loadToken;
+      image.classList.add("is-loading");
+      image.removeAttribute("src");
+      const finish = (): void => {
+        if (token === loadToken) image.classList.remove("is-loading");
+      };
+      image.addEventListener("load", finish, { once: true });
+      image.addEventListener("error", finish, { once: true });
+      image.src = nextSrc;
+      if (image.complete && image.naturalWidth > 0) finish();
+    }
   };
   dialog.querySelector(".image-lightbox__close")?.addEventListener("click", close);
   dialog
