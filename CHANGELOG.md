@@ -3,6 +3,17 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.12.0] - 2026-12-03
+
+### 新增
+
+- 建立项目级设计系统文档 `DESIGN.md`（色板 Token、双字体排版、布局防线、克制动效与无障碍/打印规范），并在 `.agents/skills/` 中集成适配 Rackora 出版定位的精选设计 Skills（`hallmark`、`design-taste-frontend`、`better-typography`、`better-colors`、`better-layout`、`better-motion`、`better-accessibility`、`interface-review`、`diagram-design`）。
+
+### 优化
+
+- **出版级排版打磨**：在 `:root` 启用平滑字形渲染（`-webkit-font-smoothing: antialiased` / `-moz-osx-font-smoothing: grayscale`）；全站标题应用 `text-wrap: balance`，长文段落与摘要应用 `text-wrap: pretty`；统计数据、归档日期、文章元信息、分页页码、灯箱计数与价格列统一应用 `font-variant-numeric: tabular-nums`；链接下划线改用 `from-font` 位置与粗细；为正文 `<figure>` 内的内联 SVG 图表补充居中与圆角适配。
+- **克制微交互与布局防线**：引入统一缓动曲线 `--rack-ease-out: cubic-bezier(0.2, 0, 0, 1)`，为全站高频按钮（页头图标、分享、分页、代码复制、目录开关、灯箱控件与返回顶部）补齐 `scale(0.96)` 按压触感，为移动端目录抽屉与图片灯箱补充轻量入场动画（严格服从 `prefers-reduced-motion: reduce`）；在 `html` 与 `body` 上启用 `overflow-x: clip`，防止横向溢出的同时完整保留 `position: sticky` 吸顶行为。
+
 ## [0.11.4] - 2026-12-02
 
 ### 修复
@@ -600,6 +611,7 @@ Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。�
 
 - Rackora 首个可安装预览版本，包含基础 Halo 路由、极简布局和低图片模式。
 
+[0.12.0]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.12.0
 [0.11.4]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.4
 [0.11.3]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.3
 [0.11.2]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.2

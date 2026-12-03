@@ -2095,6 +2095,31 @@ assert.match(
   /\.code-block pre:focus-visible\s*\{[\s\S]*?outline-offset:\s*-2px/,
   "scrollable code blocks must keep focus rings visible inside overflow:hidden containers",
 );
+assert.match(
+  await read("DESIGN.md"),
+  /# Rackora Design System/,
+  "DESIGN.md must document the Rackora design system",
+);
+assert.match(
+  mainStyles,
+  /--rack-ease-out:\s*cubic-bezier\(0\.2,\s*0,\s*0,\s*1\)/,
+  "theme styles must define the shared --rack-ease-out motion curve token",
+);
+assert.match(
+  mainStyles,
+  /html\s*\{[\s\S]*?overflow-x:\s*clip[\s\S]*?\}\s*body\s*\{[\s\S]*?overflow-x:\s*clip/,
+  "html and body must use overflow-x: clip to prevent horizontal overflow without breaking sticky positioning",
+);
+assert.match(
+  mainStyles,
+  /text-wrap:\s*balance[\s\S]*?text-wrap:\s*pretty[\s\S]*?font-variant-numeric:\s*tabular-nums/,
+  "typography rules must enforce balanced headings, pretty paragraphs, and tabular figures",
+);
+assert.match(
+  mainStyles,
+  /transform:\s*scale\(0\.96\)/,
+  "interactive buttons must expose subtle press scale feedback",
+);
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,
 );

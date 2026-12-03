@@ -123,6 +123,7 @@ export default defineConfig({
     ignorePatterns: [".agents"],
   },
   staged: {
-    "*.{js,mjs,cjs,ts,tsx}": ["vp check"],
+    "{src,scripts}/**/*.{js,mjs,cjs,ts,tsx}": ["vp check"],
+    "vite.config.ts": ["vp check"],
   },
 });

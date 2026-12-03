@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Rackora 是一个 Halo 2.x 主题，使用 Vite + TypeScript 构建 Thymeleaf 模板。主题专注于内容优先的独立出版和技术写作。
 
+- **设计系统规范**：所有视觉、排版、配色、动效与无障碍调整须遵循根目录的 `DESIGN.md`（与 `.agents/skills/` 中的 `hallmark`、`design-taste-frontend`、`better-typography`、`better-colors`、`better-layout`、`better-motion`、`better-accessibility`、`interface-review`、`diagram-design` 协同使用）。
+
 **技术栈**：
 
 - Thymeleaf 模板引擎
