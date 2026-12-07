@@ -1,5 +1,5 @@
 <th:block
-  th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url}"
+  th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl}"
 >
   <link
     rel="prev"

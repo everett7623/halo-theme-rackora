@@ -274,8 +274,27 @@ function initBackToTop(): void {
   update();
 }
 
+function openSearchWidget(): boolean {
+  const searchWidget = (window as Window & { SearchWidget?: { open?: () => void } }).SearchWidget;
+  if (typeof searchWidget?.open === "function") {
+    searchWidget.open();
+    return true;
+  }
+  return false;
+}
+
 function initSearchShortcut(): void {
-  if (!document.querySelector("[data-search-toggle]")) return;
+  const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-search-toggle]"));
+  if (!triggers.length) return;
+  const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  for (const trigger of triggers) {
+    if (isApplePlatform && trigger.title.includes("Ctrl+K")) {
+      trigger.title = trigger.title.replace("Ctrl+K", "⌘K");
+    }
+    trigger.addEventListener("click", () => {
+      openSearchWidget();
+    });
+  }
   document.addEventListener("keydown", (event) => {
     if (
       !(event.ctrlKey || event.metaKey) ||
@@ -293,10 +312,8 @@ function initSearchShortcut(): void {
     ) {
       return;
     }
-    const searchWidget = (window as Window & { SearchWidget?: { open?: () => void } }).SearchWidget;
-    if (typeof searchWidget?.open === "function") {
+    if (openSearchWidget()) {
       event.preventDefault();
-      searchWidget.open();
     }
   });
 }
@@ -327,13 +344,13 @@ function initSiteUptime(): void {
     const launchValue = target.dataset.siteLaunch;
     const launchUtc = launchValue ? parseCalendarDateUtc(launchValue) : null;
     if (launchUtc === null) {
-      target.remove();
+      (target.closest("div") || target).remove();
       continue;
     }
 
     const elapsed = todayUtc - launchUtc;
     if (!Number.isFinite(elapsed) || elapsed < 0) {
-      target.remove();
+      (target.closest("div") || target).remove();
       continue;
     }
 

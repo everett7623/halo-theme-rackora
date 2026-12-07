@@ -1,6 +1,6 @@
 <li
   class="post-entry"
-  th:each="post : ${posts.items}"
+  th:each="post, postStat : ${posts.items}"
   th:classappend="${post.spec.pinned} ? ' is-pinned'"
 >
   <a
@@ -13,7 +13,8 @@
     <img
       th:src="${post.spec.cover}"
       th:alt="${post.spec.title}"
-      loading="lazy"
+      th:loading="${postStat.index == 0 ? 'eager' : 'lazy'}"
+      th:attr="fetchpriority=${postStat.index == 0 ? 'high' : null}"
       decoding="async"
       width="320"
       height="180"

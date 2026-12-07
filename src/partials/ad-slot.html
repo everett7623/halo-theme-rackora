@@ -1,6 +1,6 @@
 <section
   class="ad-slot"
-  th:if="${theme.config.monetization?.enabled and not #lists.isEmpty(theme.config.monetization.ads) and #lists.size(theme.config.monetization.ads.?[enabled and position == '{{position}}' and not #strings.isEmpty(name) and not #strings.isEmpty(url)]) > 0}"
+  th:if="${theme.config.monetization?.enabled == true and not #lists.isEmpty(theme.config.monetization.ads) and #lists.size(theme.config.monetization.ads.?[enabled == true and position == '{{position}}' and not #strings.isEmpty(name) and not #strings.isEmpty(url)]) > 0}"
   th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '推广内容' : 'Sponsored content'}"
 >
   <p
@@ -11,7 +11,7 @@
     <li
       class="ad-card"
       th:each="ad : ${theme.config.monetization.ads}"
-      th:if="${ad.enabled and ad.position == '{{position}}' and not #strings.isEmpty(ad.name) and not #strings.isEmpty(ad.url)}"
+      th:if="${ad.enabled == true and ad.position == '{{position}}' and not #strings.isEmpty(ad.name) and not #strings.isEmpty(ad.url)}"
     >
       <a
         th:href="@{${ad.url}}"

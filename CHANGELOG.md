@@ -3,6 +3,27 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.13.0] - 2026-12-07
+
+### 新增
+
+- **长文章目录自动跟随滚动**：切换当前阅读章节时自动将激活目录项滚动至 `.article-sidebar` 可视区内（不干扰主页面滚动），并在移动端打开目录抽屉时将当前项居中滚动可见。
+- **长代码块行数显示与折叠/展开**：代码块工具栏展示语言与行数（如 `BASH · 28 lines`），超过 24 行自动折叠并附渐变遮罩与「展开/收起」切换按钮，`@media print` 下自动全展开。
+- **章节锚点一键复制**：点击正文 `h2`/`h3` 标题旁的 `#` 锚点时自动复制完整章节 URL 并通过 `role="status"` 播报结果。
+- **404 站内搜索与灯箱原图增强**：404 页面在安装 `PluginSearchWidget` 时提供「站内搜索」入口；图片灯箱新增底部「查看原图」链接与加载失败提示，且加载失败后再次点开可重新加载重试；搜索快捷键提示在 macOS 下自动显示 `⌘K`。
+
+### 修复
+
+- 修复 `721px–1320px` 视口下 `.heading-anchor` 设为静态定位却保持 `opacity: 0` 导致标题左侧凭空缩进的占位错位问题（改为轻量常显 `opacity: 0.42`）。
+- 修复 `initSiteUptime()` 在建站日期非法或晚于当前日期时仅删除 `<dd>` 而留下孤立 `<dt>` 的问题，现同步移除整个统计项容器。
+- 修复图片灯箱切图重复绑定 `load`/`error` 监听器导致的潜在泄漏与失败后无法重试问题；无语言类名代码块不再被强行交由 `hljs` 按 `plaintext` 高亮。
+- 移除页头搜索按钮内联 `onclick`，统一由 `main.ts` 绑定 `[data-search-toggle]` 点击监听以兼容严格 CSP；广告位筛选明确判断 `enabled == true`，分页与分享局部模板补齐 `site.url ?: ''` 空值保护。
+
+### 性能优化
+
+- 移除首页 `.home-heading` 从 `opacity: 0` 开始的入场动画，文章列表首张封面图（`postStat.index == 0`）改用 `loading="eager"` 与 `fetchpriority="high"` 以提升首屏 LCP。
+- 为 `IBM Plex Sans` 字体声明补齐 Latin `unicode-range`，避免纯中文节点触发冗余字体匹配。
+
 ## [0.12.0] - 2026-12-03
 
 ### 新增
@@ -611,6 +632,7 @@ Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。�
 
 - Rackora 首个可安装预览版本，包含基础 Halo 路由、极简布局和低图片模式。
 
+[0.13.0]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.13.0
 [0.12.0]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.12.0
 [0.11.4]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.4
 [0.11.3]: https://github.com/everett7623/halo-theme-rackora/releases/tag/v0.11.3

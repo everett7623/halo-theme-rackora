@@ -99,6 +99,45 @@ function headingLabel(heading: HTMLElement): string {
   return clone.textContent?.trim() || "";
 }
 
+function getStatusRegion(): HTMLElement {
+  let statusRegion = document.querySelector<HTMLElement>("[data-code-copy-status]");
+  if (!statusRegion) {
+    statusRegion = document.createElement("span");
+    statusRegion.className = "share-bar__status";
+    statusRegion.dataset.codeCopyStatus = "";
+    statusRegion.setAttribute("role", "status");
+    statusRegion.setAttribute("aria-live", "polite");
+    document.body.append(statusRegion);
+  }
+  return statusRegion;
+}
+
+const headingCopyTimers = new WeakMap<HTMLAnchorElement, number>();
+
+function scrollTocLinkIntoSidebar(navigation: HTMLElement, activeLink: HTMLElement): void {
+  const sidebar = navigation.closest<HTMLElement>(".article-sidebar");
+  if (!sidebar || sidebar.scrollHeight <= sidebar.clientHeight + 4) return;
+  const sidebarRect = sidebar.getBoundingClientRect();
+  const linkRect = activeLink.getBoundingClientRect();
+  const padding = 36;
+  if (
+    linkRect.top >= sidebarRect.top + padding &&
+    linkRect.bottom <= sidebarRect.bottom - padding
+  ) {
+    return;
+  }
+  const targetTop =
+    sidebar.scrollTop +
+    (linkRect.top - sidebarRect.top) -
+    sidebar.clientHeight / 2 +
+    linkRect.height / 2;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  sidebar.scrollTo({
+    top: Math.max(0, targetTop),
+    behavior: reducedMotion ? "auto" : "smooth",
+  });
+}
+
 function initTableOfContents(content: HTMLElement): void {
   const section = document.querySelector<HTMLElement>("[data-toc-container]");
   const navigation = section?.querySelector<HTMLElement>("[data-toc]");
@@ -121,7 +160,31 @@ function initTableOfContents(content: HTMLElement): void {
       anchor.className = "heading-anchor";
       anchor.href = `#${heading.id}`;
       anchor.textContent = "#";
-      anchor.setAttribute("aria-label", uiText(`Link to ${label}`, `链接到 ${label}`));
+      anchor.setAttribute(
+        "aria-label",
+        uiText(`Copy link to ${label}`, `复制「${label}」章节链接`),
+      );
+      anchor.title = uiText("Copy section link", "复制章节链接");
+      anchor.addEventListener("click", () => {
+        const sectionUrl = resolveShareUrl(`#${heading.id}`);
+        void copyText(sectionUrl)
+          .then(() => {
+            window.clearTimeout(headingCopyTimers.get(anchor));
+            anchor.classList.add("is-copied");
+            const status = getStatusRegion();
+            status.textContent = uiText("Section link copied", "章节链接已复制");
+            headingCopyTimers.set(
+              anchor,
+              window.setTimeout(() => {
+                anchor.classList.remove("is-copied");
+                status.textContent = "";
+              }, 1600),
+            );
+          })
+          .catch(() => {
+            // 复制被拒时仍保留原生锚点跳转行为。
+          });
+      });
       heading.prepend(anchor);
     }
 
@@ -141,20 +204,26 @@ function initTableOfContents(content: HTMLElement): void {
   const setActiveLink = (targetId: string): void => {
     if (targetId === activeTargetId) return;
     activeTargetId = targetId;
+    let desktopActive: HTMLElement | null = null;
     for (const link of tocLinks) {
       const active = link.getAttribute("href") === `#${targetId}`;
       link.classList.toggle("is-active", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (active) {
+        link.setAttribute("aria-current", "location");
+        if (navigation.contains(link)) desktopActive = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
     }
+    if (desktopActive) scrollTocLinkIntoSidebar(navigation, desktopActive);
   };
 
-  let configuredHeader = 72;
+  let configuredHeader = 62;
   const syncHeaderHeight = (): void => {
     const parsed = Number.parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue("--rack-header-height"),
     );
-    configuredHeader = Number.isFinite(parsed) ? parsed : 72;
+    configuredHeader = Number.isFinite(parsed) ? parsed : 62;
   };
   syncHeaderHeight();
 
@@ -234,7 +303,9 @@ function initMobileToc(section: HTMLElement, navigation: HTMLElement): void {
     document.body.classList.toggle("toc-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     if (open) {
-      panel.querySelector<HTMLElement>("a.is-active, [data-mobile-toc-close]")?.focus();
+      const activeItem = panel.querySelector<HTMLElement>("a.is-active");
+      activeItem?.scrollIntoView({ block: "center" });
+      (activeItem || panel.querySelector<HTMLElement>("[data-mobile-toc-close]"))?.focus();
     }
   });
   document.addEventListener("rackora:overlay-open", (event) => {
@@ -286,7 +357,8 @@ function initMobileToc(section: HTMLElement, navigation: HTMLElement): void {
 function languageName(code: HTMLElement, pre?: HTMLElement | null): string {
   const classes = [...Array.from(code.classList), ...(pre ? Array.from(pre.classList) : [])];
   const className = classes.find((item) => /^(?:language|lang)-.+/i.test(item));
-  const raw = className ? className.replace(/^(?:language|lang)-/i, "").toLowerCase() : "text";
+  if (!className) return "";
+  const raw = className.replace(/^(?:language|lang)-/i, "").toLowerCase();
   return languageAliases[raw] || raw;
 }
 
@@ -320,40 +392,44 @@ async function copyText(value: string): Promise<void> {
 
 const codeCopyTimers = new WeakMap<HTMLButtonElement, number>();
 
+const CODE_COLLAPSE_THRESHOLD = 24;
+
 function initCodeBlocks(content: HTMLElement): void {
   const defaultCopyLabel = uiText("Copy code", "复制代码");
   const defaultCopyText = uiText("Copy", "复制");
-  let statusRegion = document.querySelector<HTMLElement>("[data-code-copy-status]");
-  if (!statusRegion) {
-    statusRegion = document.createElement("span");
-    statusRegion.className = "share-bar__status";
-    statusRegion.dataset.codeCopyStatus = "";
-    statusRegion.setAttribute("role", "status");
-    statusRegion.setAttribute("aria-live", "polite");
-    document.body.append(statusRegion);
-  }
+  const statusRegion = getStatusRegion();
   for (const pre of content.querySelectorAll<HTMLPreElement>("pre")) {
     if (pre.parentElement?.classList.contains("code-block")) continue;
     const code = pre.querySelector<HTMLElement>("code");
     if (!code) continue;
 
     const language = languageName(code, pre);
-    if (hljs.getLanguage(language)) {
+    const displayLanguage = language || "text";
+    if (language && hljs.getLanguage(language)) {
       code.classList.add(`language-${language}`);
       hljs.highlightElement(code);
     }
+
+    const rawText = code.textContent || "";
+    const lineCount = rawText ? rawText.replace(/\r?\n$/, "").split(/\r?\n/).length : 0;
 
     const wrapper = document.createElement("div");
     wrapper.className = "code-block";
     pre.tabIndex = 0;
     pre.setAttribute("role", "region");
-    pre.setAttribute("aria-label", uiText(`${language} code block`, `${language} 代码块`));
+    pre.setAttribute(
+      "aria-label",
+      uiText(`${displayLanguage} code block`, `${displayLanguage} 代码块`),
+    );
     pre.before(wrapper);
 
     const toolbar = document.createElement("div");
     toolbar.className = "code-toolbar";
     const label = document.createElement("span");
-    label.textContent = language;
+    label.textContent =
+      lineCount > 1
+        ? `${displayLanguage} · ${uiText(`${lineCount} lines`, `${lineCount} 行`)}`
+        : displayLanguage;
     toolbar.append(label);
 
     const button = document.createElement("button");
@@ -394,6 +470,23 @@ function initCodeBlocks(content: HTMLElement): void {
     toolbar.append(button);
 
     wrapper.append(toolbar, pre);
+
+    if (lineCount > CODE_COLLAPSE_THRESHOLD) {
+      wrapper.classList.add("code-block--collapsible", "is-collapsed");
+      const expandButton = document.createElement("button");
+      expandButton.type = "button";
+      expandButton.className = "code-expand";
+      expandButton.setAttribute("aria-expanded", "false");
+      const expandText = uiText(`Expand all ${lineCount} lines`, `展开全部 ${lineCount} 行`);
+      const collapseText = uiText("Collapse code", "收起代码");
+      expandButton.textContent = expandText;
+      expandButton.addEventListener("click", () => {
+        const collapsed = wrapper.classList.toggle("is-collapsed");
+        expandButton.setAttribute("aria-expanded", String(!collapsed));
+        expandButton.textContent = collapsed ? expandText : collapseText;
+      });
+      wrapper.append(expandButton);
+    }
   }
   document.dispatchEvent(new CustomEvent("rackora:icons"));
 }
@@ -686,14 +779,21 @@ function initLightbox(content: HTMLElement): void {
       ? `<button type="button" class="image-lightbox__nav image-lightbox__nav--next" data-lightbox-next aria-label="${uiText("Next image", "下一张图片")}"><i data-lucide="arrow-right" aria-hidden="true"></i></button>`
       : "",
     `<p class="image-lightbox__caption" hidden></p>`,
+    `<p class="image-lightbox__error" hidden role="alert">${uiText("Failed to load image.", "图片加载失败。")}</p>`,
+    `<div class="image-lightbox__footer">`,
     hasGallery ? `<p class="image-lightbox__counter" aria-live="polite"></p>` : "",
+    `<a class="image-lightbox__source" target="_blank" rel="noopener noreferrer">${uiText("Open original", "查看原图")}</a>`,
+    `</div>`,
   ].join("");
   const image = dialog.querySelector("img")!;
   const caption = dialog.querySelector<HTMLElement>(".image-lightbox__caption")!;
+  const errorNotice = dialog.querySelector<HTMLElement>(".image-lightbox__error")!;
   const counter = dialog.querySelector<HTMLElement>(".image-lightbox__counter");
+  const sourceLink = dialog.querySelector<HTMLAnchorElement>(".image-lightbox__source")!;
   let currentIndex = -1;
   let lastTrigger: HTMLElement | null = null;
   let loadToken = 0;
+  let imageFailed = false;
   const close = (): void => dialog.close();
   const showImage = (index: number): void => {
     currentIndex = (index + zoomableImages.length) % zoomableImages.length;
@@ -701,24 +801,37 @@ function initLightbox(content: HTMLElement): void {
     const nextSrc = target.currentSrc || target.src;
     lastTrigger = target;
     image.alt = target.alt || "";
+    sourceLink.href = nextSrc;
     const captionText =
       target.closest("figure")?.querySelector("figcaption")?.textContent?.trim() ||
       target.alt.trim();
     caption.textContent = captionText;
     caption.hidden = !captionText;
     if (counter) counter.textContent = `${currentIndex + 1} / ${zoomableImages.length}`;
-    if (image.getAttribute("src") !== nextSrc) {
+    if (image.getAttribute("src") !== nextSrc || imageFailed) {
       loadToken += 1;
       const token = loadToken;
+      imageFailed = false;
+      errorNotice.hidden = true;
+      image.hidden = false;
       image.classList.add("is-loading");
       image.removeAttribute("src");
-      const finish = (): void => {
-        if (token === loadToken) image.classList.remove("is-loading");
+      image.onload = () => {
+        if (token !== loadToken) return;
+        image.classList.remove("is-loading");
+        errorNotice.hidden = true;
       };
-      image.addEventListener("load", finish, { once: true });
-      image.addEventListener("error", finish, { once: true });
+      image.onerror = () => {
+        if (token !== loadToken) return;
+        imageFailed = true;
+        image.classList.remove("is-loading");
+        image.hidden = true;
+        errorNotice.hidden = false;
+      };
       image.src = nextSrc;
-      if (image.complete && image.naturalWidth > 0) finish();
+      if (image.complete && image.naturalWidth > 0) {
+        image.classList.remove("is-loading");
+      }
     }
   };
   dialog.querySelector(".image-lightbox__close")?.addEventListener("click", close);

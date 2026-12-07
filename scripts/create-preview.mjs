@@ -196,6 +196,7 @@ const article = `
         <p>Routine maintenance keeps dependencies, backups, and publishing workflows predictable.</p>
         <h3>Release checks</h3>
         <p>Build output, route validation, and responsive behavior are checked before a package is published.</p>
+        <pre><code class="language-bash">${Array.from({ length: 28 }, (_, index) => `# Step ${index + 1}: verify theme build artifact ${index + 1}`).join("\n")}</code></pre>
         <h2>第五步：读懂端口、流量和限速条件</h2>
         <p>A Unicode heading verifies that reading-position highlighting follows the visible section instead of relying on an encoded URL hash.</p>
         <h2>Publish with context</h2>

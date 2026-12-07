@@ -2120,6 +2120,51 @@ assert.match(
   /transform:\s*scale\(0\.96\)/,
   "interactive buttons must expose subtle press scale feedback",
 );
+assert.doesNotMatch(
+  layout,
+  /data-search-toggle[\s\S]*?onclick=/,
+  "search toggle must bind click listeners in main.ts instead of inline onclick for CSP safety",
+);
+assert.match(
+  await read("src/error/404.html"),
+  /pluginFinder\.available\('PluginSearchWidget'\)[\s\S]*?data-search-toggle/,
+  "404 page should offer a site search button when PluginSearchWidget is available",
+);
+assert.match(
+  await read("src/partials/post-card.html"),
+  /th:loading="\$\{postStat\.index == 0 \? 'eager' : 'lazy'\}"/,
+  "first post card cover image must load eagerly for better LCP",
+);
+assert.match(
+  adSlot,
+  /enabled == true and position ==/,
+  "ad-slot filter must explicitly compare enabled == true to prevent null boolean issues",
+);
+assert.match(
+  mainScript,
+  /target\.closest\("div"\) \|\| target\)\.remove\(\)/,
+  "initSiteUptime must remove the entire stat wrapper when launch date is invalid",
+);
+assert.match(
+  postScript,
+  /function scrollTocLinkIntoSidebar\(/,
+  "long article TOC must auto-scroll the active item into view within .article-sidebar",
+);
+assert.match(
+  postScript,
+  /CODE_COLLAPSE_THRESHOLD[\s\S]*?code-expand/,
+  "long code blocks must support collapse and expand toggle",
+);
+assert.match(
+  postScript,
+  /image-lightbox__source[\s\S]*?image-lightbox__error/,
+  "lightbox must provide an original image link and load error notice",
+);
+assert.match(
+  mainStyles,
+  /@media \(max-width:\s*1320px\)\s*\{[\s\S]*?\.heading-anchor\s*\{[\s\S]*?opacity:\s*0\.42/,
+  "static heading anchors under 1320px must remain subtly visible instead of leaving an invisible indent",
+);
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,
 );

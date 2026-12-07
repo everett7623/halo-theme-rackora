@@ -267,7 +267,6 @@
             th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '搜索' : 'Search'}"
             th:if="${pluginFinder.available('PluginSearchWidget')}"
             data-search-toggle
-            onclick="typeof SearchWidget !== 'undefined' &amp;&amp; SearchWidget.open &amp;&amp; SearchWidget.open()"
           >
             <i data-lucide="search" aria-hidden="true"></i>
           </button>

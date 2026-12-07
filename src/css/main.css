@@ -5,6 +5,9 @@
   font-weight: 400;
   src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
     format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -14,6 +17,9 @@
   font-weight: 500;
   src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2")
     format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -23,6 +29,9 @@
   font-weight: 600;
   src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2")
     format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -600,7 +609,6 @@ body.nav-open .site-header {
   grid-area: heading;
   margin: 0 0 8px;
   padding-bottom: 4px;
-  animation: rack-rise 520ms ease both;
 }
 
 .home-heading__brand,
@@ -1502,12 +1510,20 @@ body.nav-open .site-header {
   color: var(--rack-muted);
   opacity: 0;
   text-decoration: none;
+  transition:
+    opacity 140ms var(--rack-ease-out),
+    color 140ms var(--rack-ease-out);
 }
 
 .article-content h2:hover .heading-anchor,
 .article-content h3:hover .heading-anchor,
-.heading-anchor:focus-visible {
+.heading-anchor:focus-visible,
+.heading-anchor.is-copied {
   opacity: 1;
+}
+
+.heading-anchor.is-copied {
+  color: var(--rack-accent);
 }
 
 .article-content p,
@@ -1665,6 +1681,42 @@ body.nav-open .site-header {
 }
 
 .code-block pre:focus-visible {
+  outline: 2px solid #79dcb9;
+  outline-offset: -2px;
+}
+
+.code-block--collapsible.is-collapsed pre {
+  max-height: 28rem;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+
+.code-expand {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  color: #aebdb6;
+  background: #0b1210;
+  border: 0;
+  border-top: 1px solid #25332d;
+  font-family: var(--rack-font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition:
+    color 140ms var(--rack-ease-out),
+    background-color 140ms var(--rack-ease-out);
+}
+
+.code-expand:hover {
+  color: #fff;
+  background: #1d2b25;
+}
+
+.code-expand:focus-visible {
   outline: 2px solid #79dcb9;
   outline-offset: -2px;
 }
@@ -2871,12 +2923,47 @@ a.timeline-entry__category:hover {
   text-align: center;
 }
 
+.image-lightbox__error {
+  margin: 24px auto;
+  padding: 12px 18px;
+  color: #ffd3cf;
+  background: rgb(59 36 34 / 88%);
+  border: 1px solid rgb(239 126 117 / 42%);
+  border-radius: var(--rack-radius);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.image-lightbox__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
 .image-lightbox__counter {
-  margin: 6px auto 0;
+  margin: 0;
   color: rgb(237 240 238 / 82%);
   font-family: var(--rack-font-mono);
   font-size: 0.74rem;
   text-align: center;
+}
+
+.image-lightbox__source {
+  color: #79dcb9;
+  font-size: 0.76rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.image-lightbox__source:hover {
+  color: #b7f5de;
+}
+
+.image-lightbox__source:focus-visible {
+  outline: 2px solid #79dcb9;
+  outline-offset: 3px;
 }
 
 .image-lightbox__close,
@@ -3253,6 +3340,7 @@ a.timeline-entry__category:hover {
     position: static;
     left: auto;
     margin-right: 0.35em;
+    opacity: 0.42;
   }
 }
 
@@ -3336,6 +3424,7 @@ a.timeline-entry__category:hover {
   .image-lightbox,
   .heading-anchor,
   .code-copy,
+  .code-expand,
   .post-navigation,
   .share-bar,
   .ad-slot,
@@ -3403,11 +3492,21 @@ a.timeline-entry__category:hover {
   }
 
   .article-content pre {
+    max-height: none !important;
     overflow: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
     color: #111 !important;
     background: #fff !important;
     white-space: pre-wrap;
     word-break: break-word;
+  }
+
+  .code-block--collapsible.is-collapsed pre {
+    max-height: none !important;
+    overflow: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
   }
 
   .code-block pre code,
