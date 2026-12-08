@@ -2165,6 +2165,16 @@ assert.match(
   /@media \(max-width:\s*1320px\)\s*\{[\s\S]*?\.heading-anchor\s*\{[\s\S]*?opacity:\s*0\.42/,
   "static heading anchors under 1320px must remain subtly visible instead of leaving an invisible indent",
 );
+assert.match(
+  mainStyles,
+  /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.code-copy\s*\{[\s\S]*?min-height:\s*44px/,
+  "mobile code copy button must meet 44px minimum touch target height",
+);
+assert.match(
+  mainStyles,
+  /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.pagination__link\s*\{[\s\S]*?min-height:\s*44px/,
+  "mobile pagination links must meet 44px minimum touch target height",
+);
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,
 );

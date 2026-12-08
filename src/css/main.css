@@ -3331,7 +3331,11 @@ a.timeline-entry__category:hover {
 
   .code-copy {
     min-width: 44px;
-    height: 38px;
+    min-height: 44px;
+  }
+
+  .pagination__link {
+    min-height: 44px;
   }
 }
 
