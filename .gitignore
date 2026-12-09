@@ -29,3 +29,9 @@ build
 templates
 .preview
 reports
+
+# Local AI assistant instructions & skills
+.agents/
+skills-lock.json
+CLAUDE.md
+AGENTS.md
