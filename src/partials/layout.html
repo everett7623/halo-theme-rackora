@@ -170,18 +170,29 @@
       <div class="shell header-inner">
         <a
           class="brand"
-          th:with="squareLogo = ${theme.config.appearance?.square_logo},wideLogo = ${theme.config.appearance?.wide_logo},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},brandLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))}"
+          th:with="squareLogo = ${theme.config.appearance?.square_logo},squareLogoDark = ${theme.config.appearance?.square_logo_dark},wideLogo = ${theme.config.appearance?.wide_logo},wideLogoDark = ${theme.config.appearance?.wide_logo_dark},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},brandLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))},brandLogoDark = ${useWideLogo ? wideLogoDark : squareLogoDark},hasDarkLogo = ${not #strings.isEmpty(brandLogoDark)}"
           th:classappend="${useWideLogo} ? ' brand--wide' : ' brand--square'"
           th:href="@{/}"
           th:attr="aria-label=${site.title + (theme.config.basic.ui_language == 'zh-CN' ? ' - 返回首页' : ' - Back to home')}"
         >
           <img
             class="brand-mark"
+            th:classappend="${hasDarkLogo} ? ' brand-mark--light'"
             width="34"
             height="34"
             th:width="${useWideLogo ? 108 : 34}"
             th:height="${useWideLogo ? 36 : 34}"
             th:src="${brandLogo}"
+            th:alt="${useWideLogo ? site.title : ''}"
+          />
+          <img
+            th:if="${hasDarkLogo}"
+            class="brand-mark brand-mark--dark"
+            width="34"
+            height="34"
+            th:width="${useWideLogo ? 108 : 34}"
+            th:height="${useWideLogo ? 36 : 34}"
+            th:src="${brandLogoDark}"
             th:alt="${useWideLogo ? site.title : ''}"
           />
           <span class="brand-copy" th:unless="${useWideLogo}">

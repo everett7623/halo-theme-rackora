@@ -1200,8 +1200,8 @@ assert.match(
 );
 assert.match(
   home,
-  /showHomeCategories[\s\S]*?homeCategories = \$\{categoryFinder\.listAll\(\)\}/,
-  "home categories must only be queried when their panel is enabled",
+  /showHomeCategories[\s\S]*?homeCategories = \$\{categoryFinder\.listAsTree\(\)\}/,
+  "home categories must only be queried as a tree when their panel is enabled",
 );
 assert.match(
   home,
@@ -2192,6 +2192,57 @@ assert.match(
   await read("src/partials/post-card.html"),
   /modifiedTime = \$\{\(post\.spec\.publishTime == null or post\.status\.lastModifyTime\.isAfter\(post\.spec\.publishTime\)\)/,
   "post-card.html must guard lastModifyTime against predating publishTime",
+);
+for (const [name, mode] of [
+  ["square_logo_dark", "square"],
+  ["wide_logo_dark", "wide"],
+]) {
+  const field = settings.spec.forms
+    .find((form) => form.group === "appearance")
+    ?.formSchema.find((item) => item.name === name);
+  assert.equal(field?.$formkit, "attachment", `${name} must use an attachment uploader`);
+  assert.deepEqual(field?.accepts, ["image/*"], `${name} must accept image files only`);
+  assert.equal(
+    field?.if,
+    `$get(logo_mode).value === '${mode}'`,
+    `${name} must only show under ${mode} logo mode`,
+  );
+}
+const homeCategoryShowChildren = settings.spec.forms
+  .find((form) => form.group === "home")
+  ?.formSchema.find((item) => item.name === "home_category_show_children");
+assert.equal(
+  homeCategoryShowChildren?.$formkit,
+  "switch",
+  "home_category_show_children must be a switch in home sidebar settings",
+);
+assert.equal(
+  homeCategoryShowChildren?.value,
+  true,
+  "home_category_show_children should default to true",
+);
+for (const file of ["src/partials/layout.html", "src/index.html", "src/page_about.html"]) {
+  const source = await read(file);
+  assert.match(
+    source,
+    /square_logo_dark[\s\S]*?wide_logo_dark[\s\S]*?brand-mark--light[\s\S]*?brand-mark--dark/,
+    `${file} must render optional dark-mode logo variants`,
+  );
+}
+assert.match(
+  home,
+  /categoryFinder\.listAsTree\(\)[\s\S]*?showHomeCategoryChildren and not #lists\.isEmpty\(category\.children\)[\s\S]*?sidebar-panel__children/,
+  "homepage sidebar categories must use categoryFinder.listAsTree() with optional child hierarchy",
+);
+assert.match(
+  mainStyles,
+  /\.brand-mark--dark\s*\{\s*display:\s*none;[\s\S]*?:root\[data-color-scheme="dark"\] \.brand-mark--light\s*\{\s*display:\s*none;/,
+  "main.css must swap light and dark logos via CSS color scheme tokens",
+);
+assert.match(
+  mainStyles,
+  /\.sidebar-panel \.sidebar-panel__children\s*\{/,
+  "main.css must style nested homepage sidebar category lists",
 );
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,

@@ -45,16 +45,28 @@
   <article class="article article--page article--about" data-article>
     <header
       class="about-heading"
-      th:with="squareLogo = ${theme.config.appearance?.square_logo},wideLogo = ${theme.config.appearance?.wide_logo},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},brandLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))}"
+      th:with="squareLogo = ${theme.config.appearance?.square_logo},squareLogoDark = ${theme.config.appearance?.square_logo_dark},wideLogo = ${theme.config.appearance?.wide_logo},wideLogoDark = ${theme.config.appearance?.wide_logo_dark},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},brandLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))},brandLogoDark = ${useWideLogo ? wideLogoDark : squareLogoDark},hasDarkLogo = ${not #strings.isEmpty(brandLogoDark)}"
       th:classappend="${useWideLogo} ? ' about-heading--wide-logo'"
     >
       <img
         class="about-heading__mark"
+        th:classappend="${hasDarkLogo} ? ' brand-mark--light'"
         width="88"
         height="88"
         th:width="${useWideLogo ? 192 : 88}"
         th:height="${useWideLogo ? 64 : 88}"
         th:src="${brandLogo}"
+        th:alt="${site.title}"
+        decoding="async"
+      />
+      <img
+        th:if="${hasDarkLogo}"
+        class="about-heading__mark brand-mark--dark"
+        width="88"
+        height="88"
+        th:width="${useWideLogo ? 192 : 88}"
+        th:height="${useWideLogo ? 64 : 88}"
+        th:src="${brandLogoDark}"
         th:alt="${site.title}"
         decoding="async"
       />

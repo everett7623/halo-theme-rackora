@@ -74,11 +74,13 @@ const postMarkup = posts
   )
   .join("");
 
+const squareLogoDarkSource = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#edf0ee"/><path d="M18 18h18c7 0 11 4 11 10 0 5-3 8-8 9l9 11h-8l-8-10h-6v10h-8V18zm8 7v8h9c3 0 5-1 5-4s-2-4-5-4h-9z" fill="#08775b"/></svg>')}`;
+
 function header(logoMode = "square") {
   const isWide = logoMode === "wide";
   const brandMarkup = isWide
     ? `<img class="brand-mark" width="108" height="36" src="${wideLogoSource}" alt="Rackora" />`
-    : `<img class="brand-mark" width="34" height="34" src="/assets/images/rackora-mark.svg" alt="" />
+    : `<img class="brand-mark brand-mark--light" width="34" height="34" src="/assets/images/rackora-mark.svg" alt="" /><img class="brand-mark brand-mark--dark" width="34" height="34" src="${squareLogoDarkSource}" alt="" />
         <span class="brand-copy"><strong>Rackora</strong><small>Independent publishing with clarity and care.</small></span>`;
 
   return `
@@ -127,7 +129,7 @@ function home(logoMode = "square") {
   const isWide = logoMode === "wide";
   const profileBrandMarkup = isWide
     ? `<img class="profile-panel__mark" width="192" height="64" src="${wideLogoSource}" alt="Rackora" />`
-    : `<img class="profile-panel__mark" width="64" height="64" src="/assets/images/rackora-mark.svg" alt="Rackora" />
+    : `<img class="profile-panel__mark brand-mark--light" width="64" height="64" src="/assets/images/rackora-mark.svg" alt="Rackora" /><img class="profile-panel__mark brand-mark--dark" width="64" height="64" src="${squareLogoDarkSource}" alt="Rackora" />
         <div class="profile-panel__copy"><h2>Rackora</h2><p>Independent publishing with clarity and care.</p></div>`;
 
   return `
@@ -149,7 +151,7 @@ function home(logoMode = "square") {
         <nav class="profile-socials" aria-label="Social profiles"><a href="#" title="GitHub" aria-label="GitHub"><i data-lucide="github" aria-hidden="true"></i></a><a href="#" title="Telegram" aria-label="Telegram"><i data-lucide="send" aria-hidden="true"></i></a><a href="#" title="RSS" aria-label="RSS"><i data-lucide="rss" aria-hidden="true"></i></a><a href="#" title="Website" aria-label="Website"><i data-lucide="globe" aria-hidden="true"></i></a></nav>
         <dl class="profile-stats"><div><dt>Visits</dt><dd>12,840</dd></div><div><dt>Posts</dt><dd>318</dd></div><div><dt>Comments</dt><dd>4,206</dd></div><div><dt>Categories</dt><dd>26</dd></div><div><dt>Days</dt><dd data-site-launch="2026-03-01" data-site-launch-compact>--</dd></div></dl>
       </section>
-      <section class="sidebar-panel"><header><h2>Categories</h2><a href="#">All</a></header><ul><li><a href="#"><span>Infrastructure</span><small>16</small></a></li><li><a href="#"><span>Reviews</span><small>9</small></a></li><li><a href="#"><span>Guides</span><small>3</small></a></li><li><a href="#"><span>Notes</span><small>3</small></a></li></ul></section>
+      <section class="sidebar-panel"><header><h2>Categories</h2><a href="#">All</a></header><ul><li><a href="#"><span>Infrastructure</span><small>16</small></a><ul class="sidebar-panel__children"><li><a href="#"><span>Linux</span><small>9</small></a></li><li><a href="#"><span>Networking</span><small>7</small></a></li></ul></li><li><a href="#"><span>Reviews</span><small>9</small></a></li><li><a href="#"><span>Guides</span><small>3</small></a><ul class="sidebar-panel__children"><li><a href="#"><span>Deployment</span><small>3</small></a></li></ul></li><li><a href="#"><span>Notes</span><small>3</small></a></li></ul></section>
       <section class="sidebar-panel sidebar-panel--tags"><header><h2>Tags</h2><a href="#">All</a></header><ul class="sidebar-tag-list" data-popular-tags data-tag-limit="8"><li data-tag-count="4"><a href="#">Halo</a></li><li data-tag-count="13"><a href="#">Performance</a></li><li data-tag-count="8"><a href="#">Linux</a></li><li data-tag-count="17"><a href="#">Infrastructure</a></li><li data-tag-count="6"><a href="#">Security</a></li><li data-tag-count="11"><a href="#">Networking</a></li><li data-tag-count="3"><a href="#">Writing</a></li><li data-tag-count="9"><a href="#">Automation</a></li><li data-tag-count="2"><a href="#">Design</a></li></ul></section>
     </aside>
   </div>`;

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/public/assets/images/rackora-mark.svg" alt="Rackora" width="96" height="96" />
+<img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/public/assets/images/rackora-mark.svg" alt="Rackora" width="96" height="96" />
 
 # Rackora
 
@@ -10,9 +10,9 @@
 
 Rackora 是一个面向 Halo 2.x 的内容优先主题，适合独立博客、知识库、技术文档和其他长期维护的内容站点。它采用安静、低图片的出版式布局，提供响应式阅读、明暗模式、文章目录、代码高亮和完整的页面 SEO 输出。
 
-当前版本：`v0.13.1`
+当前版本：`v0.14.0`
 
-Current release: `v0.13.1`
+Current release: `v0.14.0`
 
 - 许可证：[GPL-3.0](LICENSE)（免费主题，无应用市场内购）
 - 兼容 Halo：`>= 2.20.0`
@@ -20,7 +20,7 @@ Current release: `v0.13.1`
 - 源码仓库：[halo-theme-rackora](https://github.com/everett7623/halo-theme-rackora)
 - 在线预览：[1vps.top](https://1vps.top/)
 
-![Rackora 应用市场封面](https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/marketplace-cover.png)
+![Rackora 应用市场封面](https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/marketplace-cover.png)
 
 ## 界面预览
 
@@ -28,27 +28,27 @@ Current release: `v0.13.1`
 
 |                                                                           首页（浅色）                                                                            |                                                                     首页（深色）                                                                     |
 | :---------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------: |
-|       <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-light.png" alt="首页浅色模式" width="600" />       | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-dark.png" alt="首页深色模式" width="600" /> |
+|       <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-light.png" alt="首页浅色模式" width="600" />       | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-dark.png" alt="首页深色模式" width="600" /> |
 |                                                                            **文章页**                                                                             |                                                                      **手机端**                                                                      |
-| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/post.png" alt="文章页：目录、分享栏与版权声明" width="600" /> | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-mobile.png" alt="手机端首页" width="240" /> |
+| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/post.png" alt="文章页：目录、分享栏与版权声明" width="600" /> | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-mobile.png" alt="手机端首页" width="240" /> |
 |                                                                            **归档页**                                                                             |                                                                      **关于页**                                                                      |
-|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/archives.png" alt="归档页" width="600" />           |      <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/about.png" alt="关于页" width="600" />      |
+|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/archives.png" alt="归档页" width="600" />           |      <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/about.png" alt="关于页" width="600" />      |
 |                                                                            **分类页**                                                                             |                                                                     **标签列表**                                                                     |
-|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/category.png" alt="分类页" width="600" />           |     <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/tags.png" alt="标签列表" width="600" />      |
+|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/category.png" alt="分类页" width="600" />           |     <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/tags.png" alt="标签列表" width="600" />      |
 
 ### 后台设置
 
 |                                                                                主题详情                                                                                 |                                                                           基础                                                                            |
 | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/console-theme-detail.png" alt="Console 中的主题详情" width="600" /> |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-basic.png" alt="基础设置" width="600" />   |
+| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/console-theme-detail.png" alt="Console 中的主题详情" width="600" /> |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-basic.png" alt="基础设置" width="600" />   |
 |                                                                                **外观**                                                                                 |                                                                        **侧边栏**                                                                         |
-|       <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-appearance.png" alt="外观设置" width="600" />        | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-sidebar.png" alt="侧边栏设置" width="600" /> |
+|       <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-appearance.png" alt="外观设置" width="600" />        | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-sidebar.png" alt="侧边栏设置" width="600" /> |
 |                                                                                **文章**                                                                                 |                                                                         **插件**                                                                          |
-|          <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-post.png" alt="文章设置" width="600" />           |  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-plugins.png" alt="插件设置" width="600" />  |
+|          <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-post.png" alt="文章设置" width="600" />           |  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-plugins.png" alt="插件设置" width="600" />  |
 |                                                                                 **SEO**                                                                                 |                                                                         **分析**                                                                          |
-|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-seo.png" alt="SEO 设置" width="600" />           | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-analytics.png" alt="分析设置" width="600" /> |
+|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-seo.png" alt="SEO 设置" width="600" />           | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-analytics.png" alt="分析设置" width="600" /> |
 |                                                                                **广告**                                                                                 |                                                                         **备案**                                                                          |
-|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-ads.png" alt="广告设置" width="600" />           |  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-filing.png" alt="备案设置" width="600" />   |
+|           <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-ads.png" alt="广告设置" width="600" />           |  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-filing.png" alt="备案设置" width="600" />   |
 
 分析与广告分组默认关闭，截图为开启后显示的完整选项。
 
@@ -62,7 +62,7 @@ Rackora 的信息层级受到 [Fuwari](https://github.com/saicaca/fuwari)（Astr
 
 ## 主要功能
 
-- 首页资料侧栏、社交链接、站点统计、分类索引和按文章数排序的高频标签。
+- 首页资料侧栏（支持明暗双 Logo）、社交链接、站点统计、按后台顺序与层级展示的分类树，以及按文章数排序的高频标签。
 - 文章、独立页、归档、标签、分类、作者、友情链接和 404 页面，共 11 个标准 Halo 路由模板；另含关于页（About）和文档（Documentation）自定义模板。
 - 响应式导航、二级菜单、返回顶部、减少动态效果，以及浅色、深色和打印样式。
 - 文章作者信息、阅读进度、预计阅读时间、自动跟随目录、章节锚点一键复制、复制链接、相关文章、系列和相邻文章导航。

@@ -142,7 +142,7 @@
       class="home-sidebar"
       th:attr="aria-label=${isZhCN ? '站点信息' : 'Site information'}"
       th:if="${showHomeSidebar}"
-      th:with="showHomeStats = ${theme.config.basic.show_home_stats != null ? theme.config.basic.show_home_stats : (theme.config.stats?.show_home_stats == null or theme.config.stats.show_home_stats)},siteLaunchDate = ${theme.config.basic.site_launch_date ?: theme.config.stats?.site_launch_date},showHomeProfile = ${theme.config.home?.show_home_profile != null ? theme.config.home.show_home_profile : (theme.config.content?.show_home_profile == null or theme.config.content.show_home_profile)},showHomeCategories = ${theme.config.home?.show_home_categories != null ? theme.config.home.show_home_categories : (theme.config.content?.show_home_categories == null or theme.config.content.show_home_categories)},showHomeTags = ${theme.config.home?.show_home_tags != null ? theme.config.home.show_home_tags : (theme.config.content?.show_home_tags == null or theme.config.content.show_home_tags)},homeTagCount = ${theme.config.home?.home_tag_count ?: theme.config.content?.home_tag_count ?: 10},isZhCNSidebar = ${theme.config.basic?.ui_language == 'zh-CN'},squareLogo = ${theme.config.appearance?.square_logo},wideLogo = ${theme.config.appearance?.wide_logo},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},profileLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))}"
+      th:with="showHomeStats = ${theme.config.basic.show_home_stats != null ? theme.config.basic.show_home_stats : (theme.config.stats?.show_home_stats == null or theme.config.stats.show_home_stats)},siteLaunchDate = ${theme.config.basic.site_launch_date ?: theme.config.stats?.site_launch_date},showHomeProfile = ${theme.config.home?.show_home_profile != null ? theme.config.home.show_home_profile : (theme.config.content?.show_home_profile == null or theme.config.content.show_home_profile)},showHomeCategories = ${theme.config.home?.show_home_categories != null ? theme.config.home.show_home_categories : (theme.config.content?.show_home_categories == null or theme.config.content.show_home_categories)},showHomeCategoryChildren = ${theme.config.home?.home_category_show_children == null or theme.config.home.home_category_show_children},showHomeTags = ${theme.config.home?.show_home_tags != null ? theme.config.home.show_home_tags : (theme.config.content?.show_home_tags == null or theme.config.content.show_home_tags)},homeTagCount = ${theme.config.home?.home_tag_count ?: theme.config.content?.home_tag_count ?: 10},isZhCNSidebar = ${theme.config.basic?.ui_language == 'zh-CN'},squareLogo = ${theme.config.appearance?.square_logo},squareLogoDark = ${theme.config.appearance?.square_logo_dark},wideLogo = ${theme.config.appearance?.wide_logo},wideLogoDark = ${theme.config.appearance?.wide_logo_dark},useWideLogo = ${theme.config.appearance?.logo_mode == 'wide' and not #strings.isEmpty(wideLogo)},profileLogo = ${useWideLogo ? wideLogo : (not #strings.isEmpty(squareLogo) ? squareLogo : (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo))},profileLogoDark = ${useWideLogo ? wideLogoDark : squareLogoDark},hasDarkProfileLogo = ${not #strings.isEmpty(profileLogoDark)}"
     >
       <section
         class="profile-panel"
@@ -152,11 +152,22 @@
         <th:block th:if="${showHomeProfile}">
           <img
             class="profile-panel__mark"
+            th:classappend="${hasDarkProfileLogo} ? ' brand-mark--light'"
             width="64"
             height="64"
             th:width="${useWideLogo ? 192 : 64}"
             th:height="64"
             th:src="${profileLogo}"
+            th:alt="${site.title}"
+          />
+          <img
+            th:if="${hasDarkProfileLogo}"
+            class="profile-panel__mark brand-mark--dark"
+            width="64"
+            height="64"
+            th:width="${useWideLogo ? 192 : 64}"
+            th:height="64"
+            th:src="${profileLogoDark}"
             th:alt="${site.title}"
           />
           <div class="profile-panel__copy" th:unless="${useWideLogo}">
@@ -216,7 +227,7 @@
       </section>
 
       <th:block th:if="${showHomeCategories}">
-        <th:block th:with="homeCategories = ${categoryFinder.listAll()}">
+        <th:block th:with="homeCategories = ${categoryFinder.listAsTree()}">
           <section class="sidebar-panel" th:if="${not #lists.isEmpty(homeCategories)}">
             <header>
               <h2 th:text="${isZhCNSidebar ? '分类' : 'Categories'}">Categories</h2>
@@ -232,6 +243,28 @@
                   <span th:text="${category.spec.displayName}">分类</span>
                   <small th:text="${category.postCount ?: 0}">0</small>
                 </a>
+                <ul
+                  class="sidebar-panel__children"
+                  th:if="${showHomeCategoryChildren and not #lists.isEmpty(category.children)}"
+                >
+                  <li th:each="child : ${category.children}">
+                    <a th:href="@{${child.status.permalink}}">
+                      <span th:text="${child.spec.displayName}">子分类</span>
+                      <small th:text="${child.postCount ?: 0}">0</small>
+                    </a>
+                    <ul
+                      class="sidebar-panel__children sidebar-panel__children--nested"
+                      th:if="${not #lists.isEmpty(child.children)}"
+                    >
+                      <li th:each="grandchild : ${child.children}">
+                        <a th:href="@{${grandchild.status.permalink}}">
+                          <span th:text="${grandchild.spec.displayName}">子分类</span>
+                          <small th:text="${grandchild.postCount ?: 0}">0</small>
+                        </a>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
               </li>
             </ul>
           </section>

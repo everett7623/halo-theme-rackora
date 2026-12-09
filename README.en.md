@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/public/assets/images/rackora-mark.svg" alt="Rackora" width="96" height="96" />
+<img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/public/assets/images/rackora-mark.svg" alt="Rackora" width="96" height="96" />
 
 # Rackora
 
@@ -10,7 +10,7 @@ English | [简体中文](README.md)
 
 Rackora is a content-first theme for Halo 2.x. It is designed for independent blogs, knowledge bases, technical documentation, and other sites that need a calm, durable publishing surface. The theme provides responsive reading, light/dark modes, article navigation, syntax highlighting, and page-level SEO without adding a separate frontend runtime.
 
-Current release: `v0.13.1`
+Current release: `v0.14.0`
 
 - License: [GPL-3.0](LICENSE) (free theme, no in-app purchase)
 - Halo compatibility: `>= 2.20.0`
@@ -24,27 +24,27 @@ Current release: `v0.13.1`
 
 |                                                                                            Home (light)                                                                                            |                                                                          Home (dark)                                                                           |
 | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|                  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-light.png" alt="Home page in light mode" width="600" />                  | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-dark.png" alt="Home page in dark mode" width="600" /> |
+|                  <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-light.png" alt="Home page in light mode" width="600" />                  | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-dark.png" alt="Home page in dark mode" width="600" /> |
 |                                                                                              **Post**                                                                                              |                                                                           **Mobile**                                                                           |
-| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/post.png" alt="Post page with table of contents, share bar, and license notice" width="600" /> | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/home-mobile.png" alt="Home page on mobile" width="240" />  |
+| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/post.png" alt="Post page with table of contents, share bar, and license notice" width="600" /> | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/home-mobile.png" alt="Home page on mobile" width="240" />  |
 |                                                                                            **Archives**                                                                                            |                                                                           **About**                                                                            |
-|                        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/archives.png" alt="Archives page" width="600" />                        |         <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/about.png" alt="About page" width="600" />         |
+|                        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/archives.png" alt="Archives page" width="600" />                        |         <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/about.png" alt="About page" width="600" />         |
 |                                                                                            **Category**                                                                                            |                                                                            **Tags**                                                                            |
-|                        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/category.png" alt="Category page" width="600" />                        |          <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/tags.png" alt="Tag index" width="600" />          |
+|                        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/category.png" alt="Category page" width="600" />                        |          <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/tags.png" alt="Tag index" width="600" />          |
 
 ### Admin settings
 
 |                                                                                    Theme details                                                                                     |                                                                                Basic                                                                                |
 | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/console-theme-detail.png" alt="Theme details in the Halo Console" width="600" /> |     <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-basic.png" alt="Basic settings" width="600" />     |
+| <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/console-theme-detail.png" alt="Theme details in the Halo Console" width="600" /> |     <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-basic.png" alt="Basic settings" width="600" />     |
 |                                                                                    **Appearance**                                                                                    |                                                                             **Sidebar**                                                                             |
-|        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-appearance.png" alt="Appearance settings" width="600" />         |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-sidebar.png" alt="Sidebar settings" width="600" />   |
+|        <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-appearance.png" alt="Appearance settings" width="600" />         |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-sidebar.png" alt="Sidebar settings" width="600" />   |
 |                                                                                       **Post**                                                                                       |                                                                             **Plugins**                                                                             |
-|              <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-post.png" alt="Post settings" width="600" />               |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-plugins.png" alt="Plugin settings" width="600" />    |
+|              <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-post.png" alt="Post settings" width="600" />               |   <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-plugins.png" alt="Plugin settings" width="600" />    |
 |                                                                                       **SEO**                                                                                        |                                                                            **Analytics**                                                                            |
-|               <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-seo.png" alt="SEO settings" width="600" />                | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-analytics.png" alt="Analytics settings" width="600" /> |
+|               <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-seo.png" alt="SEO settings" width="600" />                | <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-analytics.png" alt="Analytics settings" width="600" /> |
 |                                                                                       **Ads**                                                                                        |                                                                             **Filing**                                                                              |
-|                <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-ads.png" alt="Ad settings" width="600" />                |    <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.13.1/docs/screenshots/settings-filing.png" alt="Filing settings" width="600" />    |
+|                <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-ads.png" alt="Ad settings" width="600" />                |    <img src="https://raw.githubusercontent.com/everett7623/halo-theme-rackora/v0.14.0/docs/screenshots/settings-filing.png" alt="Filing settings" width="600" />    |
 
 Analytics and ads are off by default; these screenshots show both groups after enabling them to reveal every option.
 
@@ -58,7 +58,7 @@ Rackora reimplements an information hierarchy inspired by [Fuwari](https://githu
 
 ## Features
 
-- Homepage profile sidebar, sortable social links, native site statistics, category index, and post-count-ranked popular tags.
+- Homepage profile sidebar (with optional light/dark dual logos), sortable social links, native site statistics, hierarchical category tree following Halo Console order, and post-count-ranked popular tags.
 - Eleven standard Halo routes: home, post, page, archive, tag, category, author, links, and 404 templates, plus About and Documentation custom templates.
 - Responsive navigation with nested menus, back-to-top control, reduced-motion support, and light, dark, and print styles.
 - Author information, reading progress, reading time, auto-scrolling table of contents, one-click section anchor copy, copy-link action, related posts, series, and adjacent-post navigation.

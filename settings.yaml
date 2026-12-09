@@ -161,11 +161,31 @@ spec:
           value: ""
           if: $get(logo_mode).value === 'square'
         - $formkit: attachment
+          name: square_logo_dark
+          id: square_logo_dark
+          key: square_logo_dark
+          label: 1:1 方形 Logo（深色模式，可选）
+          help: 深色模式下单独显示的方形 Logo；留空时自动沿用浅色方形 Logo。
+          accepts:
+            - image/*
+          value: ""
+          if: $get(logo_mode).value === 'square'
+        - $formkit: attachment
           name: wide_logo
           id: wide_logo
           key: wide_logo
           label: 3:1 横向 Logo
           help: 请上传已包含站点名称文字的 3:1 横向图片；留空时自动回退到方形 Logo + 站点标题。
+          accepts:
+            - image/*
+          value: ""
+          if: $get(logo_mode).value === 'wide'
+        - $formkit: attachment
+          name: wide_logo_dark
+          id: wide_logo_dark
+          key: wide_logo_dark
+          label: 3:1 横向 Logo（深色模式，可选）
+          help: 深色模式下单独显示的 3:1 横向 Logo；留空时自动沿用浅色横向 Logo。
           accepts:
             - image/*
           value: ""
@@ -270,6 +290,14 @@ spec:
           label: 显示文章分类
           value: true
           if: $get(show_home_sidebar).value === true
+        - $formkit: switch
+          name: home_category_show_children
+          id: home_category_show_children
+          key: home_category_show_children
+          label: 显示子分类
+          help: 按 Halo 后台文章分类顺序展示；关闭后首页侧栏仅显示一级分类。
+          value: true
+          if: $get(show_home_sidebar).value === true && $get(show_home_categories).value === true
         - $formkit: switch
           name: show_home_tags
           id: show_home_tags
