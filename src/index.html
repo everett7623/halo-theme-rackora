@@ -15,7 +15,7 @@
     ></include>
     <include src="pagination-head.html" collection="posts"></include>
     <th:block
-      th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},orgId = ${siteBase + '#organization'}"
+      th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},orgId = ${siteBase + '#organization'}"
     >
       <script
         type="application/ld+json"

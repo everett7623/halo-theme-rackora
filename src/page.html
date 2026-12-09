@@ -15,7 +15,7 @@
       th:if="${#annotations.getOrDefault(singlePage, 'rackora_index_policy', 'inherit') == 'noindex'}"
     />
     <th:block
-      th:with="siteBase = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},pageUrl = ${(#strings.startsWith(singlePage.status.permalink, 'https://') or #strings.startsWith(singlePage.status.permalink, 'http://')) ? singlePage.status.permalink : siteBase + (#strings.startsWith(singlePage.status.permalink, '/') ? singlePage.status.permalink : '/' + singlePage.status.permalink)}"
+      th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},pagePath = ${singlePage.status.permalink ?: '/'},pageUrl = ${(#strings.startsWith(pagePath, 'https://') or #strings.startsWith(pagePath, 'http://')) ? pagePath : siteBase + (#strings.startsWith(pagePath, '/') ? pagePath : '/' + pagePath)}"
     >
       <script type="application/ld+json" th:inline="javascript">
         {

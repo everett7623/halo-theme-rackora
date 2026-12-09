@@ -3,6 +3,19 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.13.1] - 2026-12-09
+
+### 修复
+
+- 修复移动端（`<= 720px`）下代码块复制按钮（`.code-copy`）与分页链接（`.pagination__link`）高度低于 `44px` 触控热区标准的问题，并补齐回归断言。
+- 为首页（`index.html`）、文章页（`post.html`）、独立页（`page.html`）与关于页（`page_about.html`）补齐 `site.url ?: ''` 与 `permalink ?: '/'` 空安全保护，避免站点地址缺失时污染 JSON-LD / Microdata / 版权原文链接。
+- 统一文章列表卡片（`post-card.html`）的更新时间保护逻辑，避免回溯发布时间时展示早于发布日期的更新日期。
+
+### 维护
+
+- 升级 GitHub Release 工作流（`release.yml`）中的 `actions/checkout@v7`、`actions/setup-node@v7` 与 `pnpm/action-setup@v6`，消除 Node 20 运行时弃用告警。
+- 同步更新中英文 README 与插件兼容性文档的特性及结构化数据说明，并在 `.gitignore` 中忽略本地巡检目录 `reports/`。
+
 ## [0.13.0] - 2026-12-07
 
 ### 新增

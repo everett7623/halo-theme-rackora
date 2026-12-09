@@ -1510,13 +1510,13 @@ assert.doesNotMatch(
 );
 assert.match(
   singlePage,
-  /#strings\.endsWith\(site\.url, '\/'\)[\s\S]*?#organization/,
-  "single pages must normalize Organization @id with siteBase",
+  /siteUrl = \$\{site\.url \?: ''\},siteBase = \$\{#strings\.endsWith\(siteUrl, '\/'\)[\s\S]*?#organization/,
+  "single pages must normalize Organization @id with null-safe siteBase",
 );
 assert.match(
   post,
-  /itemid=\$\{\(#strings\.endsWith\(site\.url, '\/'\)/,
-  "BlogPosting microdata publisher id must use the normalized site base",
+  /articleSiteBase = \$\{#strings\.endsWith\(articleSiteUrl, '\/'\)[\s\S]*?itemid=\$\{articleSiteBase \+ '#organization'\}/,
+  "BlogPosting microdata publisher id must reuse the null-safe normalized articleSiteBase",
 );
 assert.match(
   await read("src/category.html"),
@@ -1800,8 +1800,8 @@ assert.match(
 );
 assert.match(
   post,
-  /licensePermalink = \$\{\(#strings\.startsWith\(post\.status\.permalink, 'https:\/\/'\) or #strings\.startsWith\(post\.status\.permalink, 'http:\/\/'\)\) \? post\.status\.permalink : siteBase \+/,
-  "post license block must display an absolute permalink URL",
+  /licensePath = \$\{post\.status\.permalink \?: '\/'\},licensePermalink = \$\{\(#strings\.startsWith\(licensePath, 'https:\/\/'\) or #strings\.startsWith\(licensePath, 'http:\/\/'\)\) \? licensePath : siteBase \+/,
+  "post license block must display a null-safe absolute permalink URL",
 );
 assert.match(
   postScript,
@@ -2174,6 +2174,24 @@ assert.match(
   mainStyles,
   /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.pagination__link\s*\{[\s\S]*?min-height:\s*44px/,
   "mobile pagination links must meet 44px minimum touch target height",
+);
+for (const file of ["src/index.html", "src/post.html", "src/page.html", "src/page_about.html"]) {
+  const source = await read(file);
+  assert.doesNotMatch(
+    source,
+    /#strings\.endsWith\(site\.url,/,
+    `${file} must guard site.url with ?: '' before calling #strings.endsWith`,
+  );
+}
+assert.match(
+  await read("src/post.html"),
+  /licensePath = \$\{post\.status\.permalink \?: '\/'\}/,
+  "post.html license permalink must guard null permalink",
+);
+assert.match(
+  await read("src/partials/post-card.html"),
+  /modifiedTime = \$\{\(post\.spec\.publishTime == null or post\.status\.lastModifyTime\.isAfter\(post\.spec\.publishTime\)\)/,
+  "post-card.html must guard lastModifyTime against predating publishTime",
 );
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,

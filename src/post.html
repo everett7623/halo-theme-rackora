@@ -109,10 +109,10 @@
         itemprop="publisher"
         itemscope
         itemtype="https://schema.org/Organization"
-        th:attr="itemid=${(#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url) + '#organization'}"
+        th:attr="itemid=${articleSiteBase + '#organization'}"
       >
         <meta itemprop="name" th:content="${theme.config.seo.organization_name ?: site.title}" />
-        <link itemprop="url" th:href="@{${site.url}}" />
+        <link itemprop="url" th:href="${articleSiteBase + '/'}" />
         <span itemprop="logo" itemscope itemtype="https://schema.org/ImageObject">
           <link
             itemprop="url"
@@ -379,7 +379,7 @@
         <aside
           class="article-license"
           th:if="${showPostLicense}"
-          th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},licensePermalink = ${(#strings.startsWith(post.status.permalink, 'https://') or #strings.startsWith(post.status.permalink, 'http://')) ? post.status.permalink : siteBase + (#strings.startsWith(post.status.permalink, '/') ? post.status.permalink : '/' + post.status.permalink)}"
+          th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},licensePath = ${post.status.permalink ?: '/'},licensePermalink = ${(#strings.startsWith(licensePath, 'https://') or #strings.startsWith(licensePath, 'http://')) ? licensePath : siteBase + (#strings.startsWith(licensePath, '/') ? licensePath : '/' + licensePath)}"
           th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '作者与版权声明' : 'Author and copyright notice'}"
         >
           <div class="article-license__lead">

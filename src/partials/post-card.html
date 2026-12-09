@@ -61,7 +61,8 @@
       >
       <span
         th:if="${post.status.lastModifyTime != null}"
-        th:text="${theme.config.basic.ui_language == 'zh-CN' ? '更新 ' + #temporals.format(post.status.lastModifyTime, 'MM-dd') : 'Updated ' + #temporals.format(post.status.lastModifyTime, 'MM-dd')}"
+        th:with="modifiedTime = ${(post.spec.publishTime == null or post.status.lastModifyTime.isAfter(post.spec.publishTime)) ? post.status.lastModifyTime : post.spec.publishTime}"
+        th:text="${theme.config.basic.ui_language == 'zh-CN' ? '更新 ' + #temporals.format(modifiedTime, 'MM-dd') : 'Updated ' + #temporals.format(modifiedTime, 'MM-dd')}"
       ></span>
     </div>
   </div>
