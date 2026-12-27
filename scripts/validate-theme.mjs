@@ -316,7 +316,10 @@ const shareBar = await read("src/partials/share-bar.html");
 const mainScript = await read("src/js/main.ts");
 const postScript = await read("src/js/post.ts");
 const previewScript = await read("scripts/create-preview.mjs");
-const agentInstructions = await read("AGENTS.md");
+const agentInstructions = await read("AGENTS.md").catch((error) => {
+  if (error?.code === "ENOENT") return null;
+  throw error;
+});
 const contributing = await read("CONTRIBUTING.md");
 assert.match(post, /kind=["']Post["']/, "post comments must target Post");
 assert.match(singlePage, /kind=["']SinglePage["']/, "page comments must target SinglePage");
@@ -1451,10 +1454,12 @@ for (const requiredStep of [
   "SHA-256",
   "origin/main",
 ]) {
-  assert.ok(
-    agentInstructions.includes(requiredStep),
-    `AGENTS.md is missing release step: ${requiredStep}`,
-  );
+  if (agentInstructions !== null) {
+    assert.ok(
+      agentInstructions.includes(requiredStep),
+      `AGENTS.md is missing release step: ${requiredStep}`,
+    );
+  }
   assert.ok(
     contributing.includes(requiredStep),
     `CONTRIBUTING.md is missing release step: ${requiredStep}`,

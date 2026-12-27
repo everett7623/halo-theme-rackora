@@ -14,6 +14,7 @@ Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。�
 
 ### 维护
 
+- 修复 `scripts/validate-theme.mjs` 在干净 CI 检出环境缺少已移出版本追踪的 `AGENTS.md` 时报错中断的问题，保留本地存在时的校验并继续强制检查 `CONTRIBUTING.md`。
 - 在 `package.json` 中固定 `vite-plus` 版本范围（移除 `"latest"` 漂移风险），同步跟进 `highlight.js`、`@halo-dev/theme-package-cli`、`vite`、`yaml` 小版本更新；将 `.impeccable/` 加入 `.gitignore` 与 `vite.config.ts` 忽略列表，确保本地校验干净通过。
 - 同步更新中英文 README（补全深色模式双 Logo 说明、应用市场更新指引与独立页 `SinglePage` 内容编辑字段说明）及 `DESIGN.md` 技能清单。
 
