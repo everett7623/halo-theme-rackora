@@ -35,6 +35,15 @@
         th:text="${isZhCN ? '浏览归档' : 'Browse archives'}"
         >Browse archives</a
       >
+      <button
+        class="button"
+        type="button"
+        th:if="${isClientError and pluginFinder.available('PluginSearchWidget')}"
+        data-search-toggle
+        th:text="${isZhCN ? '站内搜索' : 'Search site'}"
+      >
+        Search site
+      </button>
     </div>
   </section>
 </include>

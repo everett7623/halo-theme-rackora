@@ -192,7 +192,7 @@ const article = `
         <p>Tables remain readable on small screens and code blocks expose their language and a copy action.</p>
         <table><thead><tr><th>Plan</th><th>CPU</th><th>Price</th><th>Buy</th></tr></thead><tbody><tr><th scope="row">Starter</th><td>2 vCPU</td><td>$5/mo</td><td><a href="#">Order</a></td></tr><tr><th scope="row">Standard</th><td>4 vCPU</td><td>$12/mo</td><td><a href="#">Order</a></td></tr></tbody></table>
         <h3>Verification details</h3>
-        <p>Every release records its expected behavior, generated package, and a small set of browser checks. <img src="/assets/images/rackora-mark.svg" alt="" width="24" height="24" style="display:inline-block;vertical-align:middle;" /> Inline decorative icons and <img src="/assets/images/rackora-mark.svg" alt="Opt-out image" width="64" height="64" data-no-lightbox hidden /> opt-out images stay out of the lightbox.</p>
+        <p>Every release records its expected behavior, generated package, and a small set of browser checks. <img src="/assets/images/rackora-mark.svg" alt="" width="24" height="24" style="display:inline-block;vertical-align:middle;" /> <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%2308775b%22%2F%3E%3C%2Fsvg%3E" alt="" style="display:inline-block;vertical-align:middle;" /> Inline decorative icons and <img src="/assets/images/rackora-mark.svg" alt="Opt-out image" width="64" height="64" data-no-lightbox hidden /> opt-out images stay out of the lightbox.</p>
         <figure><img src="${wideLogoSource}" alt="Rackora wide wordmark preview" width="192" height="64" /><figcaption>Rackora wide wordmark — use arrow keys or buttons to switch images in the lightbox</figcaption></figure>
         <h2>Operational maintenance</h2>
         <p>Routine maintenance keeps dependencies, backups, and publishing workflows predictable.</p>
@@ -343,7 +343,7 @@ function about(logoMode = "square") {
   const isWide = logoMode === "wide";
   const mark = isWide
     ? `<img class="about-heading__mark" width="192" height="64" src="${wideLogoSource}" alt="Rackora" />`
-    : `<img class="about-heading__mark" width="88" height="88" src="/assets/images/rackora-mark.svg" alt="Rackora" />`;
+    : `<img class="about-heading__mark brand-mark--light" width="88" height="88" src="/assets/images/rackora-mark.svg" alt="Rackora" decoding="async" /><img class="about-heading__mark brand-mark--dark" width="88" height="88" src="${squareLogoDarkSource}" alt="Rackora" decoding="async" />`;
 
   return `
   <article class="article article--page article--about">

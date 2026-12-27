@@ -184,6 +184,7 @@
             th:height="${useWideLogo ? 36 : 34}"
             th:src="${brandLogo}"
             th:alt="${useWideLogo ? site.title : ''}"
+            decoding="async"
           />
           <img
             th:if="${hasDarkLogo}"
@@ -194,6 +195,7 @@
             th:height="${useWideLogo ? 36 : 34}"
             th:src="${brandLogoDark}"
             th:alt="${useWideLogo ? site.title : ''}"
+            decoding="async"
           />
           <span class="brand-copy" th:unless="${useWideLogo}">
             <strong th:text="${site.title}">Rackora</strong>

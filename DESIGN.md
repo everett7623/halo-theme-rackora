@@ -1,6 +1,6 @@
 # Rackora Design System (`DESIGN.md`)
 
-> 权威设计系统文档。所有面向前台 UI、排版、配色、动效与无障碍的迭代必须优先遵守本文档，并与 `.agents/skills/` 中的设计技能（`hallmark`、`design-taste-frontend`、`better-typography`、`better-colors`、`better-layout`、`better-motion`、`better-accessibility`、`interface-review`、`diagram-design`）协同执行。
+> 权威设计系统文档。所有面向前台 UI、排版、配色、动效与无障碍的迭代必须优先遵守本文档，并与 `.agents/skills/` 中的设计技能（`hallmark`、`better-typography`、`better-colors`、`better-layout`、`better-motion`、`better-accessibility`、`interface-review`、`diagram-design`）协同执行。
 
 ---
 

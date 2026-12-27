@@ -789,13 +789,22 @@ function initLightbox(content: HTMLElement): void {
   const caption = dialog.querySelector<HTMLElement>(".image-lightbox__caption")!;
   const errorNotice = dialog.querySelector<HTMLElement>(".image-lightbox__error")!;
   const counter = dialog.querySelector<HTMLElement>(".image-lightbox__counter");
+  const prevButton = dialog.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
+  const nextButton = dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]");
   const sourceLink = dialog.querySelector<HTMLAnchorElement>(".image-lightbox__source")!;
   let currentIndex = -1;
   let lastTrigger: HTMLElement | null = null;
   let loadToken = 0;
   let imageFailed = false;
   const close = (): void => dialog.close();
+  const syncGalleryControls = (): void => {
+    const showGallery = zoomableImages.length > 1;
+    if (prevButton) prevButton.hidden = !showGallery;
+    if (nextButton) nextButton.hidden = !showGallery;
+    if (counter) counter.hidden = !showGallery;
+  };
   const showImage = (index: number): void => {
+    if (zoomableImages.length === 0) return;
     currentIndex = (index + zoomableImages.length) % zoomableImages.length;
     const target = zoomableImages[currentIndex];
     const nextSrc = target.currentSrc || target.src;
@@ -807,7 +816,10 @@ function initLightbox(content: HTMLElement): void {
       target.alt.trim();
     caption.textContent = captionText;
     caption.hidden = !captionText;
-    if (counter) counter.textContent = `${currentIndex + 1} / ${zoomableImages.length}`;
+    if (counter) {
+      counter.hidden = zoomableImages.length <= 1;
+      counter.textContent = `${currentIndex + 1} / ${zoomableImages.length}`;
+    }
     if (image.getAttribute("src") !== nextSrc || imageFailed) {
       loadToken += 1;
       const token = loadToken;
@@ -835,18 +847,15 @@ function initLightbox(content: HTMLElement): void {
     }
   };
   dialog.querySelector(".image-lightbox__close")?.addEventListener("click", close);
-  dialog
-    .querySelector("[data-lightbox-prev]")
-    ?.addEventListener("click", () => showImage(currentIndex - 1));
-  dialog
-    .querySelector("[data-lightbox-next]")
-    ?.addEventListener("click", () => showImage(currentIndex + 1));
+  prevButton?.addEventListener("click", () => showImage(currentIndex - 1));
+  nextButton?.addEventListener("click", () => showImage(currentIndex + 1));
   image.addEventListener("click", close);
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) close();
   });
   if (hasGallery) {
     dialog.addEventListener("keydown", (event) => {
+      if (zoomableImages.length <= 1) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         showImage(currentIndex - 1);
@@ -863,10 +872,34 @@ function initLightbox(content: HTMLElement): void {
   document.body.append(dialog);
   document.dispatchEvent(new CustomEvent("rackora:icons"));
 
-  zoomableImages.forEach((img, index) => {
+  const cleanups = new WeakMap<HTMLImageElement, () => void>();
+  const detachZoomableImage = (img: HTMLImageElement): void => {
+    const idx = zoomableImages.indexOf(img);
+    if (idx !== -1) zoomableImages.splice(idx, 1);
+    cleanups.get(img)?.();
+    cleanups.delete(img);
+    img.classList.remove("is-zoomable");
+    img.removeAttribute("tabindex");
+    img.removeAttribute("role");
+    img.removeAttribute("aria-label");
+    syncGalleryControls();
+  };
+
+  for (const img of zoomableImages.slice()) {
     const open = (): void => {
-      showImage(index);
+      if (isSmallDecorativeImage(img)) {
+        detachZoomableImage(img);
+        return;
+      }
+      const activeIndex = zoomableImages.indexOf(img);
+      if (activeIndex === -1) return;
+      showImage(activeIndex);
       if (!dialog.open) dialog.showModal();
+    };
+    const onKeydown = (event: KeyboardEvent): void => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      open();
     };
     img.classList.add("is-zoomable");
     img.tabIndex = 0;
@@ -878,12 +911,21 @@ function initLightbox(content: HTMLElement): void {
         : uiText("View larger image", "查看大图"),
     );
     img.addEventListener("click", open);
-    img.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      open();
+    img.addEventListener("keydown", onKeydown);
+    cleanups.set(img, () => {
+      img.removeEventListener("click", open);
+      img.removeEventListener("keydown", onKeydown);
     });
-  });
+    if (!img.closest("figure") && (!img.complete || img.naturalWidth === 0)) {
+      img.addEventListener(
+        "load",
+        () => {
+          if (isSmallDecorativeImage(img)) detachZoomableImage(img);
+        },
+        { once: true },
+      );
+    }
+  }
 }
 
 function estimateReadingMinutes(text: string): number {

@@ -32,6 +32,7 @@ reports
 
 # Local AI assistant instructions & skills
 .agents/
+.impeccable/
 skills-lock.json
 CLAUDE.md
 AGENTS.md

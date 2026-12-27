@@ -94,7 +94,7 @@
       data-article
       itemscope
       itemtype="https://schema.org/BlogPosting"
-      th:with="articleSiteUrl = ${site.url ?: ''},articleSiteBase = ${#strings.endsWith(articleSiteUrl, '/') ? #strings.substring(articleSiteUrl, 0, #strings.length(articleSiteUrl) - 1) : articleSiteUrl},articlePath = ${post.status.permalink ?: '/'},articleUrl = ${(#strings.startsWith(articlePath, 'https://') or #strings.startsWith(articlePath, 'http://')) ? articlePath : articleSiteBase + (#strings.startsWith(articlePath, '/') ? articlePath : '/' + articlePath)},articleLogoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},articleImageRaw = ${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : articleLogoRaw},articleImageAbs = ${(#strings.startsWith(articleImageRaw, 'https://') or #strings.startsWith(articleImageRaw, 'http://')) ? articleImageRaw : articleSiteBase + (#strings.startsWith(articleImageRaw, '/') ? articleImageRaw : '/' + articleImageRaw)}"
+      th:with="articleSiteUrl = ${site.url ?: ''},articleSiteBase = ${#strings.endsWith(articleSiteUrl, '/') ? #strings.substring(articleSiteUrl, 0, #strings.length(articleSiteUrl) - 1) : articleSiteUrl},articlePath = ${post.status.permalink ?: '/'},articleUrl = ${(#strings.startsWith(articlePath, 'https://') or #strings.startsWith(articlePath, 'http://')) ? articlePath : articleSiteBase + (#strings.startsWith(articlePath, '/') ? articlePath : '/' + articlePath)},articleLogoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},articleLogoAbs = ${(#strings.startsWith(articleLogoRaw, 'https://') or #strings.startsWith(articleLogoRaw, 'http://')) ? articleLogoRaw : articleSiteBase + (#strings.startsWith(articleLogoRaw, '/') ? articleLogoRaw : '/' + articleLogoRaw)},articleImageRaw = ${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : articleLogoRaw},articleImageAbs = ${(#strings.startsWith(articleImageRaw, 'https://') or #strings.startsWith(articleImageRaw, 'http://')) ? articleImageRaw : articleSiteBase + (#strings.startsWith(articleImageRaw, '/') ? articleImageRaw : '/' + articleImageRaw)}"
       th:attr="itemid=${articleUrl}"
     >
       <link itemprop="mainEntityOfPage" th:href="${articleUrl}" />
@@ -114,10 +114,7 @@
         <meta itemprop="name" th:content="${theme.config.seo.organization_name ?: site.title}" />
         <link itemprop="url" th:href="${articleSiteBase + '/'}" />
         <span itemprop="logo" itemscope itemtype="https://schema.org/ImageObject">
-          <link
-            itemprop="url"
-            th:href="@{${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)}}"
-          />
+          <link itemprop="url" th:href="${articleLogoAbs}" />
         </span>
       </span>
       <header class="article-header">

@@ -159,6 +159,7 @@
             th:height="64"
             th:src="${profileLogo}"
             th:alt="${site.title}"
+            decoding="async"
           />
           <img
             th:if="${hasDarkProfileLogo}"
@@ -169,6 +170,7 @@
             th:height="64"
             th:src="${profileLogoDark}"
             th:alt="${site.title}"
+            decoding="async"
           />
           <div class="profile-panel__copy" th:unless="${useWideLogo}">
             <h2 th:text="${site.title}">Rackora</h2>

@@ -1,6 +1,6 @@
 {
   "name": "halo-theme-rackora",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "private": true,
   "description": "A minimal, content-first Halo theme for independent publishing and technical writing.",
   "type": "module",
@@ -20,18 +20,18 @@
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.0",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "lucide": "^0.468.0"
   },
   "devDependencies": {
-    "@halo-dev/theme-package-cli": "^1.0.1",
+    "@halo-dev/theme-package-cli": "^1.2.0",
     "@halo-dev/vite-plugin-halo-theme": "^1.0.3",
     "@types/node": "^24.0.0",
     "archiver": "^7.0.1",
     "typescript": "^5.9.3",
-    "vite": "^8.0.0",
-    "vite-plus": "latest",
-    "yaml": "^2.8.3"
+    "vite": "^8.4.6",
+    "vite-plus": "^0.1.19",
+    "yaml": "^2.9.1"
   },
   "packageManager": "pnpm@10.33.0"
 }

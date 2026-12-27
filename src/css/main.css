@@ -1016,10 +1016,21 @@ body.nav-open .site-header {
   padding-bottom: 16px;
 }
 
+html.is-switching-theme,
+html.is-switching-theme *,
+html.is-switching-theme *::before,
+html.is-switching-theme *::after {
+  transition: none !important;
+}
+
 .sidebar-tag-list {
   display: flex !important;
   flex-wrap: wrap;
   gap: 7px;
+}
+
+.sidebar-tag-list[data-popular-tags]:not([data-popular-tags-ready]) > li:nth-child(n + 17) {
+  display: none;
 }
 
 .sidebar-tag-list li,

@@ -3,6 +3,20 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.14.1] - 2026-12-27
+
+### 修复
+
+- 修复文章页（`post.html`）Microdata `publisher.logo` 仍输出相对路径、与 JSON-LD `Organization.logo` 绝对地址不一致的问题，统一复用绝对化的 `articleLogoAbs`。
+- 修复正文图片灯箱（`src/js/post.ts`）对未声明 `width`/`height` 属性的懒加载小图标（`<= 48px`）在 `DOMContentLoaded` 阶段漏判的问题，图片加载完成或点击时自动剥离装饰性小图标并同步画廊计数与切换控件。
+- 消除点击明暗配色切换按钮时页头、卡片与画布颜色过渡不同步的瞬时微差（`is-switching-theme`），并在首页侧栏标签排序完成前限制超长列表渲染高度，减少大站点首屏侧栏回流。
+- 为通用错误页（`error/error.html`）的 `4xx` 场景补齐 `PluginSearchWidget` 站内搜索入口，与 `404` 页面保持一致；为页头与首页资料卡 Logo 图片补齐 `decoding="async"`。
+
+### 维护
+
+- 在 `package.json` 中固定 `vite-plus` 版本范围（移除 `"latest"` 漂移风险），同步跟进 `highlight.js`、`@halo-dev/theme-package-cli`、`vite`、`yaml` 小版本更新；将 `.impeccable/` 加入 `.gitignore` 与 `vite.config.ts` 忽略列表，确保本地校验干净通过。
+- 同步更新中英文 README（补全深色模式双 Logo 说明、应用市场更新指引与独立页 `SinglePage` 内容编辑字段说明）及 `DESIGN.md` 技能清单。
+
 ## [0.14.0] - 2026-12-09
 
 ### 新增

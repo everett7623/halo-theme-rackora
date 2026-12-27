@@ -105,14 +105,16 @@ function syncThemeColorMeta(scheme: "light" | "dark"): void {
 }
 
 function applyScheme(scheme: "light" | "dark"): void {
-  document.documentElement.dataset.colorScheme = scheme;
-  document.documentElement.classList.remove(
-    "color-scheme-auto",
-    "color-scheme-light",
-    "color-scheme-dark",
-  );
-  document.documentElement.classList.add(`color-scheme-${scheme}`);
+  const root = document.documentElement;
+  root.classList.add("is-switching-theme");
+  root.dataset.colorScheme = scheme;
+  root.classList.remove("color-scheme-auto", "color-scheme-light", "color-scheme-dark");
+  root.classList.add(`color-scheme-${scheme}`);
   syncThemeColorMeta(scheme);
+  void root.offsetWidth;
+  window.requestAnimationFrame(() => {
+    root.classList.remove("is-switching-theme");
+  });
 }
 
 function initNavigation(): void {
@@ -380,6 +382,7 @@ function initPopularTags(): void {
     })
     .slice(0, limit);
   list.replaceChildren(...sorted);
+  list.dataset.popularTagsReady = "true";
 }
 
 document.addEventListener("DOMContentLoaded", () => {

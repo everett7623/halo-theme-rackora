@@ -110,7 +110,10 @@ export default defineConfig({
       },
     },
   ],
-  lint: { options: { typeAware: true, typeCheck: true }, ignorePatterns: [".agents"] },
+  lint: {
+    options: { typeAware: true, typeCheck: true },
+    ignorePatterns: [".agents", ".impeccable"],
+  },
   fmt: {
     printWidth: 100,
     tabWidth: 2,
@@ -120,7 +123,7 @@ export default defineConfig({
     insertFinalNewline: true,
     sortImports: {},
     sortTailwindcss: {},
-    ignorePatterns: [".agents"],
+    ignorePatterns: [".agents", ".impeccable"],
   },
   staged: {
     "{src,scripts}/**/*.{js,mjs,cjs,ts,tsx}": ["vp check"],

@@ -2244,6 +2244,51 @@ assert.match(
   /\.sidebar-panel \.sidebar-panel__children\s*\{/,
   "main.css must style nested homepage sidebar category lists",
 );
+assert.match(
+  post,
+  /articleLogoAbs = \$\{\(#strings\.startsWith\(articleLogoRaw[\s\S]*?<link itemprop="url" th:href="\$\{articleLogoAbs\}" \/>/,
+  "post Microdata publisher logo must use the absolutized articleLogoAbs URL to match JSON-LD",
+);
+assert.match(
+  postScript,
+  /detachZoomableImage[\s\S]*?addEventListener\(\s*"load"[\s\S]*?isSmallDecorativeImage\(img\)/,
+  "lightbox must re-evaluate lazy-loaded decorative images on load and detach small icons",
+);
+assert.match(
+  mainScript,
+  /is-switching-theme[\s\S]*?requestAnimationFrame/,
+  "theme scheme toggle must suppress asynchronous transition flashes during switch",
+);
+assert.match(
+  mainStyles,
+  /html\.is-switching-theme[\s\S]*?transition:\s*none !important/,
+  "main.css must disable transitions while html.is-switching-theme is active",
+);
+assert.match(
+  mainScript,
+  /popularTagsReady = "true"/,
+  "initPopularTags must mark the list ready after sorting and slicing",
+);
+assert.match(
+  mainStyles,
+  /\.sidebar-tag-list\[data-popular-tags\]:not\(\[data-popular-tags-ready\]\) > li:nth-child\(n \+ 17\)\s*\{\s*display:\s*none;/,
+  "main.css must cap pre-hydration sidebar tag overflow on large sites",
+);
+assert.match(
+  errorFallback,
+  /isClientError and pluginFinder\.available\('PluginSearchWidget'\)[\s\S]*?data-search-toggle/,
+  "4xx error fallback should expose the site search trigger when PluginSearchWidget is available",
+);
+assert.notEqual(
+  packageManifest?.devDependencies?.["vite-plus"],
+  "latest",
+  "vite-plus must be pinned to a semver range rather than latest",
+);
+assert.match(
+  viteConfig,
+  /ignorePatterns:\s*\[[^\]]*\.impeccable/,
+  "vite.config.ts must ignore local .impeccable cache files",
+);
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,
 );
