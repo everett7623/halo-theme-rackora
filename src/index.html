@@ -17,33 +17,7 @@
     <th:block
       th:with="siteUrl = ${site.url ?: ''},siteBase = ${#strings.endsWith(siteUrl, '/') ? #strings.substring(siteUrl, 0, #strings.length(siteUrl) - 1) : siteUrl},logoRaw = ${theme.config.seo.organization_logo ?: (#strings.isEmpty(site.logo) ? #theme.assets('/images/rackora-mark.svg') : site.logo)},logoAbs = ${(#strings.startsWith(logoRaw, 'https://') or #strings.startsWith(logoRaw, 'http://')) ? logoRaw : siteBase + (#strings.startsWith(logoRaw, '/') ? logoRaw : '/' + logoRaw)},orgId = ${siteBase + '#organization'}"
     >
-      <script
-        type="application/ld+json"
-        th:if="${pluginFinder.available('PluginSearchWidget')}"
-        th:inline="javascript"
-      >
-        {
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          "name": /*[[${site.title}]]*/ "站点标题",
-          "url": /*[[${siteBase + '/'}]]*/ "https://example.com/",
-          "description": /*[[${site.seo?.description ?: ''}]]*/ "",
-          "inLanguage": /*[[${theme.config.basic.site_language ?: 'en-US'}]]*/ "en-US",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": /*[[${siteBase + '/search?keyword={search_term_string}'}]]*/ "https://example.com/search?keyword={search_term_string}",
-            "query-input": "required name=search_term_string"
-          },
-          "publisher": {
-            "@id": /*[[${orgId}]]*/ "https://example.com#organization"
-          }
-        }
-      </script>
-      <script
-        type="application/ld+json"
-        th:unless="${pluginFinder.available('PluginSearchWidget')}"
-        th:inline="javascript"
-      >
+      <script type="application/ld+json" th:inline="javascript">
         {
           "@context": "https://schema.org",
           "@type": "WebSite",
@@ -191,8 +165,8 @@
                 th:href="@{${social.url}}"
                 th:title="${social.name}"
                 th:attr="aria-label=${social.name}"
-                target="_blank"
-                rel="me noopener noreferrer"
+                th:target="${#strings.startsWith(social.url, 'mailto:') ? null : '_blank'}"
+                th:rel="${#strings.startsWith(social.url, 'mailto:') ? 'me' : 'me noopener noreferrer'}"
               >
                 <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
               </a>

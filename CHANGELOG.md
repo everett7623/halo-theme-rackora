@@ -3,6 +3,22 @@
 Rackora 使用[语义化版本](https://semver.org/lang/zh-CN/)管理版本。每次发布必须同步更新
 `package.json`、`theme.yaml` 和本文件，并使用对应的 `vX.Y.Z` Git 标签发布安装包。
 
+## [0.14.2] - 2027-01-02
+
+### 修复
+
+- **章节锚点 `#` 复制路径修复**：`resolveShareUrl()` 改为基于 `window.location.href` 解析相对片段，修复点击文章标题 `#` 锚点时丢失文章路径、复制为首页地址的问题。
+- **暗色模式打印样式修复**：提升 `@media print` 的色板重置选择器优先级至 `:root[data-color-scheme="dark"]` / `:root[data-color-scheme="auto"]`（`0,2,0`），并补齐 `--rack-signal`、`--rack-amber` 与 `--rack-amber-soft` 重置，彻底消除暗色模式下打印出现白底浅灰字或深色块的问题。
+- **首页 `WebSite` 结构化数据修复**：移除指向不存在 `/search?keyword=...` 404 路由的 `SearchAction`，合并重复的 `WebSite` JSON-LD 声明。
+- **移动端滚动锁定与阅读进度条层级修复**：在 `html:has(...)` 层同步锁定移动端导航抽屉、目录抽屉与图片灯箱打开时的视口滚动，解决 `html { overflow-x: clip; }` 导致背景仍可滚动的问题；将 `.reading-progress` 层级提升至 `z-index: 125`，避免被吸顶页头（`z-index: 120`）遮挡。
+- **英文产品对比表与相关文章数量修复**：为 `productKeywords` 补齐 `price` / `buy` / `memory` / `disk` / `storage` / `traffic` / `bandwidth` 英文表头识别；修复旧文章相关推荐在当前篇不在最新 `N+1` 篇内时多输出 1 篇的问题。
+- **无障碍、触控热区与视觉细节修复**：修复桌面端灯箱翻页按钮按下时丢掉 `translateY(-50%)` 向下跳动的问题；修复标准文章页单开目录且标题不足 2 个时右侧残留 280px 空白列的问题；将 `.code-toolbar` 改为 `min-height`，并将移动端灯箱控件、代码展开栏、错误页按钮与表格购买按钮热区统一提升至 `44px`；加深浅色模式 `--rack-signal` 至 `#b53830` 以满足 WCAG AA 对比度（`>= 4.5:1`）；为移动端目录抽屉 `<nav>` 补齐 `aria-label`，移除 `mailto:` 社交链接多余的 `target="_blank"`，并补齐关于页 OG 描述的 `site.subtitle` 回退。
+
+### 安全与维护
+
+- 服务端统计脚本（GA4 / Clarity / 百度统计）在 `layout.html` 改为使用 SpEL `matches` 正则校验，与 `settings.yaml` 格式规则完全一致。
+- 清理移动端冗余 `.home-grid` 覆盖规则（避免覆盖 `.home-grid--single`）及未使用的 CSS 变量/选择器；移除 `release.yml` 中 `pnpm build` 后重复执行的 `pnpm test` 与 `pnpm test:budget`；修复 `scripts/validate-theme.mjs` 中过期的 `.article-sidebar` 正则断言并补齐本轮全部回归校验。
+
 ## [0.14.1] - 2026-12-27
 
 ### 修复

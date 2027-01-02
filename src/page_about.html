@@ -5,7 +5,7 @@
       src="seo-head.html"
       path="singlePage.status.permalink"
       title="singlePage.spec.title"
-      description="singlePage.status.excerpt"
+      description="singlePage.status.excerpt ?: site.subtitle"
       image="singlePage.spec.cover ?: site.logo"
       type="profile"
     ></include>
@@ -96,8 +96,8 @@
             th:href="@{${social.url}}"
             th:title="${social.name}"
             th:attr="aria-label=${social.name}"
-            target="_blank"
-            rel="me noopener noreferrer"
+            th:target="${#strings.startsWith(social.url, 'mailto:') ? null : '_blank'}"
+            th:rel="${#strings.startsWith(social.url, 'mailto:') ? 'me' : 'me noopener noreferrer'}"
           >
             <i th:attr="data-lucide=${social.icon ?: 'globe'}" aria-hidden="true"></i>
           </a>

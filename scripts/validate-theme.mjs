@@ -930,10 +930,10 @@ assert.match(
   /@media \(max-width: 960px\)[\s\S]*?\.home-grid\s*\{[\s\S]*?"heading"[\s\S]*?"content"[\s\S]*?"sidebar"/,
   "tablet home layout must keep posts ahead of secondary sidebar panels",
 );
-assert.match(
+assert.doesNotMatch(
   mainStyles,
-  /@media \(max-width: 720px\)[\s\S]*?\.home-grid\s*\{[\s\S]*?"heading"[\s\S]*?"content"[\s\S]*?"sidebar"/,
-  "mobile home layout must keep posts ahead of secondary sidebar panels",
+  /@media \(max-width: 720px\)[\s\S]*?\.home-grid\s*\{/,
+  "mobile media query must not re-declare .home-grid and override .home-grid--single from max-width: 960px",
 );
 assert.doesNotMatch(
   layout,
@@ -977,13 +977,13 @@ assert.match(
 );
 assert.match(
   mainStyles,
-  /body\.nav-open,\s*body\.toc-open\s*\{[^}]*overflow:\s*hidden/,
-  "mobile TOC drawer must lock background scrolling like the primary nav drawer",
+  /html:has\(body\.nav-open\),\s*html:has\(body\.toc-open\),[\s\S]*?body\.nav-open,\s*body\.toc-open\s*\{[^}]*overflow:\s*hidden/,
+  "mobile nav and TOC drawers must lock viewport scroll on html as well as body",
 );
 assert.match(
   mainStyles,
-  /\.article-layout--docs:not\(:has\(\.article-sidebar__section:not\(\[hidden\]\)\)\)/,
-  "documentation layout must collapse to a single column when its sidebar has no visible sections",
+  /\.article-layout:not\(:has\(\.article-sidebar__section:not\(\[hidden\]\)\)\)/,
+  "article and documentation layouts must collapse to a single column when the sidebar has no visible sections",
 );
 for (const [label, source] of [
   ["single page", singlePage],
@@ -1088,8 +1088,8 @@ assert.match(
 );
 assert.match(
   mainStyles,
-  /body:has\(dialog\.image-lightbox\[open\]\)\s*\{[^}]*overflow:\s*hidden/,
-  "open image lightbox must lock background page scroll",
+  /html:has\(dialog\.image-lightbox\[open\]\),\s*body:has\(dialog\.image-lightbox\[open\]\)\s*\{[^}]*overflow:\s*hidden/,
+  "open image lightbox must lock viewport scroll on html as well as body",
 );
 assert.match(
   postScript,
@@ -1167,10 +1167,10 @@ assert.match(
   /["']@type["']:\s*["']Organization["'][\s\S]*?["']logo["']\s*:\s*\{[\s\S]*?["']@type["']:\s*["']ImageObject["']/,
   "home Organization JSON-LD must use ImageObject for logo",
 );
-assert.match(
+assert.doesNotMatch(
   home,
-  /["']@type["']:\s*["']SearchAction["']/,
-  "home WebSite JSON-LD must include SearchAction",
+  /["']@type["']:\s*["']SearchAction["']|\/search\?keyword=/,
+  "home WebSite JSON-LD must not emit a SearchAction targeting a non-existent /search route",
 );
 assert.match(
   layout,
@@ -1336,11 +1336,11 @@ assert.match(
   /\.article-layout\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 280px/,
   "desktop articles must reserve a readable 280px navigation column",
 );
-const articleSidebarRule = mainStyles.match(/\.article-sidebar\s*\{([^}]*)\}/)?.[1] ?? "";
-assert.doesNotMatch(
+const articleSidebarRule = mainStyles.match(/^\.article-sidebar\s*\{([^}]*)\}/m)?.[1] ?? "";
+assert.match(
   articleSidebarRule,
-  /max-height|overflow|scrollbar-width/,
-  "the article sidebar must not create an independent scroll container",
+  /max-height:[\s\S]*?overflow-y:\s*auto/,
+  "the sticky article sidebar must remain scrollable within the viewport",
 );
 assert.match(
   mainStyles,
@@ -1603,6 +1603,7 @@ for (const [scheme, block] of Object.entries(colorBlocks)) {
     ["muted", "paper"],
     ["muted", "surface"],
     ["ink-soft", "paper"],
+    ["signal", "paper"],
     ["amber", "amber-soft"],
   ]) {
     const ratio = contrastRatio(colorToken(block, text), colorToken(block, background));
@@ -2092,8 +2093,8 @@ assert.match(
 );
 assert.match(
   mainStyles,
-  /@media print\s*\{\s*:root,[\s\S]*?--rack-ink:\s*#000000/,
-  "print styles must reset dark-mode CSS custom properties for readable output",
+  /@media print\s*\{\s*:root,\s*:root\[data-color-scheme="dark"\],\s*:root\[data-color-scheme="auto"\]\s*\{[\s\S]*?--rack-ink:\s*#000000[\s\S]*?--rack-signal:\s*#000000[\s\S]*?--rack-amber:\s*#000000/,
+  "print styles must match dark-mode :root specificity (0,2,0) and reset all color tokens for readable output",
 );
 assert.match(
   mainStyles,
@@ -2293,6 +2294,63 @@ assert.match(
   viteConfig,
   /ignorePatterns:\s*\[[^\]]*\.impeccable/,
   "vite.config.ts must ignore local .impeccable cache files",
+);
+assert.match(
+  postScript,
+  /function resolveShareUrl\(rawUrl:\s*string\):\s*string\s*\{\s*try\s*\{\s*return new URL\(rawUrl,\s*window\.location\.href\)\.href;/,
+  "resolveShareUrl must resolve #fragments against window.location.href rather than window.location.origin",
+);
+assert.match(
+  mainStyles,
+  /\.reading-progress\s*\{[^}]*z-index:\s*125/,
+  "reading progress bar must stack above the sticky site header (z-index: 120)",
+);
+assert.match(
+  mainStyles,
+  /\.code-toolbar\s*\{[^}]*min-height:\s*38px/,
+  "code toolbar must use min-height so 44px mobile copy buttons are never clipped",
+);
+assert.match(
+  postScript,
+  /productKeywords\s*=\s*\[[\s\S]*?"price"[\s\S]*?"buy"/,
+  "product comparison table detection must recognize English price and buy columns",
+);
+assert.match(
+  post,
+  /containsCurrent = \$\{#lists\.contains\(relatedPosts\.items\.!\[metadata\.name\], post\.metadata\.name\)\}[\s\S]*?containsCurrent or iter\.index < relatedPostCount/,
+  "related posts must cap output to relatedPostCount even when the current post is not in the newest N+1 items",
+);
+assert.match(
+  mainStyles,
+  /\.image-lightbox__nav:active\s*\{\s*transform:\s*translateY\(-50%\) scale\(0\.96\);/,
+  "desktop lightbox navigation press state must preserve translateY(-50%)",
+);
+assert.match(
+  mainStyles,
+  /@media \(max-width:\s*720px\)[\s\S]*?\.image-lightbox__close,\s*\.image-lightbox__nav,[\s\S]*?width:\s*44px;\s*height:\s*44px;[\s\S]*?\.code-toolbar,\s*\.code-expand,\s*\.button,\s*\.article-content \.product-table td\[data-column="购买"\] a\s*\{\s*min-height:\s*44px;/,
+  "mobile lightbox, code toolbar/expand, CTA buttons, and product buy links must meet 44px touch targets",
+);
+assert.match(
+  layout,
+  /ga4_id \?: ''\) matches '\^G-\[A-Z0-9\]\+\$'[\s\S]*?clarity_id \?: ''\) matches '\^\[A-Za-z0-9\]\+\$'[\s\S]*?baidu_analytics_id \?: ''\) matches '\^\[a-fA-F0-9\]\{32\}\$'/,
+  "layout analytics guards must validate ID formats server-side with SpEL matches",
+);
+for (const file of ["src/index.html", "src/page_about.html"]) {
+  assert.match(
+    await read(file),
+    /th:target="\$\{#strings\.startsWith\(social\.url, 'mailto:'\) \? null : '_blank'\}"/,
+    `${file} must not force target=_blank on mailto: social links`,
+  );
+}
+assert.match(
+  postScript,
+  /<nav aria-label="\$\{uiText\("Table of contents", "本页目录"\)\}"><\/nav>/,
+  "mobile TOC dialog navigation landmark must have an aria-label",
+);
+assert.match(
+  aboutPage,
+  /description="singlePage\.status\.excerpt \?: site\.subtitle"/,
+  "about page SEO description must fall back to site.subtitle to match AboutPage JSON-LD",
 );
 console.log(
   `Theme validation passed: ${requiredPages.length} routes, config, SEO, and extensions.`,

@@ -7,7 +7,9 @@
   th:class="|color-scheme-${theme.config.appearance.color_scheme ?: 'auto'} content-width-${theme.config.appearance.content_width ?: 'comfortable'} font-scale-${theme.config.appearance.font_scale ?: 'md'}|"
   th:style="|--rack-accent-user: ${theme.config.appearance.accent_color ?: '#08775b'}|"
 >
-  <head>
+  <head
+    th:with="ga4Valid = ${theme.config.analytics?.enabled == true and (theme.config.analytics.ga4_id ?: '') matches '^G-[A-Z0-9]+$'},clarityValid = ${theme.config.analytics?.enabled == true and (theme.config.analytics.clarity_id ?: '') matches '^[A-Za-z0-9]+$'},baiduValid = ${theme.config.analytics?.enabled == true and (theme.config.analytics.baidu_analytics_id ?: '') matches '^[a-fA-F0-9]{32}$'}"
+  >
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)" />
@@ -49,34 +51,18 @@
       rel="preconnect"
       href="https://www.googletagmanager.com"
       crossorigin="anonymous"
-      th:if="${theme.config.analytics?.enabled and #strings.startsWith(theme.config.analytics.ga4_id ?: '', 'G-')}"
+      th:if="${ga4Valid}"
     />
-    <link
-      rel="dns-prefetch"
-      href="https://www.googletagmanager.com"
-      th:if="${theme.config.analytics?.enabled and #strings.startsWith(theme.config.analytics.ga4_id ?: '', 'G-')}"
-    />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" th:if="${ga4Valid}" />
     <link
       rel="preconnect"
       href="https://www.clarity.ms"
       crossorigin="anonymous"
-      th:if="${theme.config.analytics?.enabled and not #strings.isEmpty(theme.config.analytics.clarity_id)}"
+      th:if="${clarityValid}"
     />
-    <link
-      rel="dns-prefetch"
-      href="https://www.clarity.ms"
-      th:if="${theme.config.analytics?.enabled and not #strings.isEmpty(theme.config.analytics.clarity_id)}"
-    />
-    <link
-      rel="preconnect"
-      href="https://hm.baidu.com"
-      th:if="${theme.config.analytics?.enabled and #strings.length(theme.config.analytics.baidu_analytics_id ?: '') == 32}"
-    />
-    <link
-      rel="dns-prefetch"
-      href="https://hm.baidu.com"
-      th:if="${theme.config.analytics?.enabled and #strings.length(theme.config.analytics.baidu_analytics_id ?: '') == 32}"
-    />
+    <link rel="dns-prefetch" href="https://www.clarity.ms" th:if="${clarityValid}" />
+    <link rel="preconnect" href="https://hm.baidu.com" th:if="${baiduValid}" />
+    <link rel="dns-prefetch" href="https://hm.baidu.com" th:if="${baiduValid}" />
     <slot name="head">
       <title th:text="${site.title}">Site title</title>
     </slot>
@@ -113,13 +99,10 @@
     <script type="module" src="/js/main.ts"></script>
     <script
       async
-      th:if="${theme.config.analytics?.enabled and #strings.startsWith(theme.config.analytics.ga4_id ?: '', 'G-')}"
+      th:if="${ga4Valid}"
       th:src="|https://www.googletagmanager.com/gtag/js?id=${theme.config.analytics.ga4_id}|"
     ></script>
-    <script
-      th:if="${theme.config.analytics?.enabled and #strings.startsWith(theme.config.analytics.ga4_id ?: '', 'G-')}"
-      th:inline="javascript"
-    >
+    <script th:if="${ga4Valid}" th:inline="javascript">
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
@@ -127,10 +110,7 @@
       gtag("js", new Date());
       gtag("config", /*[[${theme.config.analytics.ga4_id}]]*/ "");
     </script>
-    <script
-      th:if="${theme.config.analytics?.enabled and not #strings.isEmpty(theme.config.analytics.clarity_id)}"
-      th:inline="javascript"
-    >
+    <script th:if="${clarityValid}" th:inline="javascript">
       (function (c, l, a, r, i, t, y) {
         c[a] =
           c[a] ||
@@ -144,10 +124,7 @@
         y.parentNode.insertBefore(t, y);
       })(window, document, "clarity", "script", /*[[${theme.config.analytics.clarity_id}]]*/ "");
     </script>
-    <script
-      th:if="${theme.config.analytics?.enabled and #strings.length(theme.config.analytics.baidu_analytics_id ?: '') == 32}"
-      th:inline="javascript"
-    >
+    <script th:if="${baiduValid}" th:inline="javascript">
       window._hmt = window._hmt || [];
       (function () {
         const script = document.createElement("script");

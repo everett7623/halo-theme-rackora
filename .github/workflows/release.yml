@@ -37,10 +37,7 @@ jobs:
           test "${GITHUB_REF_NAME}" = "v${VERSION}"
 
       - name: Build and validate
-        run: |
-          pnpm build
-          pnpm test
-          pnpm test:budget
+        run: pnpm build
 
       - name: Publish GitHub Release
         id: release

@@ -324,6 +324,7 @@
           <aside
             class="related-posts"
             th:if="${relatedPosts != null and not #lists.isEmpty(relatedPosts.items) and (#lists.size(relatedPosts.items) > 1 or relatedPosts.items[0].metadata.name != post.metadata.name)}"
+            th:with="containsCurrent = ${#lists.contains(relatedPosts.items.![metadata.name], post.metadata.name)}"
             th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
           >
             <h2
@@ -333,8 +334,8 @@
             </h2>
             <ol>
               <li
-                th:each="relatedPost : ${relatedPosts.items}"
-                th:if="${relatedPost.metadata.name != post.metadata.name}"
+                th:each="relatedPost, iter : ${relatedPosts.items}"
+                th:if="${relatedPost.metadata.name != post.metadata.name and (containsCurrent or iter.index < relatedPostCount)}"
               >
                 <a
                   th:href="@{${relatedPost.status.permalink}}"
@@ -352,6 +353,7 @@
           <aside
             class="related-posts"
             th:if="${relatedPosts != null and not #lists.isEmpty(relatedPosts.items) and (#lists.size(relatedPosts.items) > 1 or relatedPosts.items[0].metadata.name != post.metadata.name)}"
+            th:with="containsCurrent = ${#lists.contains(relatedPosts.items.![metadata.name], post.metadata.name)}"
             th:attr="aria-label=${theme.config.basic.ui_language == 'zh-CN' ? '相关文章' : 'Related posts'}"
           >
             <h2
@@ -361,8 +363,8 @@
             </h2>
             <ol>
               <li
-                th:each="relatedPost : ${relatedPosts.items}"
-                th:if="${relatedPost.metadata.name != post.metadata.name}"
+                th:each="relatedPost, iter : ${relatedPosts.items}"
+                th:if="${relatedPost.metadata.name != post.metadata.name and (containsCurrent or iter.index < relatedPostCount)}"
               >
                 <a
                   th:href="@{${relatedPost.status.permalink}}"

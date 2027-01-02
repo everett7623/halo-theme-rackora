@@ -279,7 +279,7 @@ function initMobileToc(section: HTMLElement, navigation: HTMLElement): void {
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", uiText("On this page", "本页目录"));
-  panel.innerHTML = `<div class="mobile-toc-panel__sheet"><header><strong>${uiText("On this page", "本页目录")}</strong><button type="button" class="icon-button" data-mobile-toc-close aria-label="${uiText("Close", "关闭")}"><i data-lucide="x" aria-hidden="true"></i></button></header><nav></nav></div>`;
+  panel.innerHTML = `<div class="mobile-toc-panel__sheet"><header><strong>${uiText("On this page", "本页目录")}</strong><button type="button" class="icon-button" data-mobile-toc-close aria-label="${uiText("Close", "关闭")}"><i data-lucide="x" aria-hidden="true"></i></button></header><nav aria-label="${uiText("Table of contents", "本页目录")}"></nav></div>`;
   panel
     .querySelector("nav")!
     .append(...Array.from(navigation.children).map((node) => node.cloneNode(true)));
@@ -499,14 +499,21 @@ function initTables(content: HTMLElement): void {
   const productKeywords = [
     "cpu",
     "内存",
+    "memory",
     "ram",
     "硬盘",
+    "disk",
     "存储",
+    "storage",
     "流量",
+    "traffic",
     "带宽",
+    "bandwidth",
     "价格",
     "售价",
+    "price",
     "购买",
+    "buy",
   ];
   for (const table of content.querySelectorAll<HTMLTableElement>("table")) {
     if (table.parentElement?.classList.contains("table-scroll")) continue;
@@ -623,7 +630,7 @@ function showShareLinkFeedback(button: HTMLButtonElement, copied: boolean): void
 
 function resolveShareUrl(rawUrl: string): string {
   try {
-    return new URL(rawUrl, window.location.origin).href;
+    return new URL(rawUrl, window.location.href).href;
   } catch {
     return window.location.href;
   }
